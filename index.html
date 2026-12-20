@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Scape · track record</title>
+<meta name="claude:search" content="A one-page track record for a systematic intraday trading portfolio on the Nasdaq-100 and DAX. Tabs switch between a backtest since 2020, a live account record and a prop-firm strategy collection, each with an interactive equity chart, summary figures and trade tables. Clean white editorial layout with monospace figures and a green accent.">
+<style>
+  :root{
+    --paper:#ffffff; --ink:#141414; --muted:#6e6e6e; --faint:#9a9a9a;
+    --rule:#e6e6e6; --rule-strong:#c4c4c4; --wash:#f6f7f6;
+    --gain:#0f7a45; --loss:#b42318; --accent:#14b866; --accent-ink:#0b5d36;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums lining-nums}
+  .num,.figure,.stat b,.r,.heat td,.cap b{font-family:var(--mono);letter-spacing:-.02em}
+
+  /* top bar */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:saturate(120%) blur(6px);-webkit-backdrop-filter:saturate(120%) blur(6px);border-bottom:1px solid var(--rule)}
+  .bar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 28px 12px;max-width:1240px;margin:0 auto}
+  .mark{font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:-.03em;display:flex;align-items:center;gap:1px}
+  .mark i{display:inline-block;width:8px;height:16px;background:var(--accent);margin-left:3px;animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .bar .where{font-size:14px;color:var(--muted)}
+  .bar .upd{font-size:12.5px;color:var(--muted)}
+  @media (max-width:640px){.bar .where{display:none}.bar-inner{padding:12px 18px}}
+
+  main{max-width:1240px;margin:0 auto;padding:0 28px 80px}
+  @media (max-width:640px){main{padding:0 18px 60px}}
+  .grid{display:grid;grid-template-columns:minmax(300px,5fr) minmax(360px,7fr);gap:56px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;gap:28px}}
+
+  h1{font-weight:500;font-size:clamp(32px,3.8vw,48px);line-height:1.02;letter-spacing:-.025em;margin:0 0 16px}
+  h2{font-weight:500;font-size:clamp(24px,2.5vw,32px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+  h3{font-weight:500;font-size:17px;margin:0 0 10px}
+  .sub{color:var(--muted);font-size:17px;max-width:46ch;margin:0 0 26px}
+  p{max-width:62ch;margin:0 0 12px}
+  .fine{color:var(--muted);font-size:13px;max-width:72ch;margin:10px 0 0}
+  .gain{color:var(--gain)} .loss{color:var(--loss)} .dim{color:var(--muted)}
+
+  /* hero */
+  .hero{padding:72px 0 40px}
+  .kicker{font-family:var(--mono);font-size:12.5px;color:var(--accent-ink);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+  .rules{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+  .rules li{padding:12px 0;border-bottom:1px solid var(--rule);font-size:15.5px;line-height:1.4}
+  .rules li b{font-weight:500}
+
+  /* three headline cards */
+  .heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--rule-strong);margin:8px 0 0}
+  .head{padding:22px 24px 20px 0;cursor:pointer;border-right:1px solid var(--rule);background:none;border-top:none;border-bottom:none;border-left:none;text-align:left;font:inherit;color:inherit}
+  .head+.head{padding-left:24px}
+  .head:last-child{border-right:none}
+  .head:hover .hl{color:var(--accent-ink)}
+  .head .hl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .head .hl span:last-child{font-family:var(--mono);font-size:12px}
+  .head .big{font-family:var(--mono);font-weight:400;font-size:clamp(30px,3.2vw,44px);letter-spacing:-.04em;line-height:1.05;margin:10px 0 4px}
+  .head .what{font-size:14px;color:var(--ink)}
+  .head .mini{display:grid;grid-template-columns:repeat(3,auto);gap:4px 14px;justify-content:start;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .head .mini b{display:block;font-family:var(--mono);font-weight:500;color:var(--ink);font-size:14px}
+  .head .spk{margin-top:12px}.head .spk .area{fill:rgba(20,20,20,.04)}
+  @media (max-width:900px){.heads{grid-template-columns:1fr}.head,.head+.head{padding:18px 0;border-right:none;border-bottom:1px solid var(--rule)}}
+
+
+  /* black header and hero (design 2): the three cards sit over the edge where black meets white */
+  .bar{background:rgba(17,17,17,.97);border-bottom-color:#2a2a2a;color:#fff}
+  .bar .upd,.bar .where{color:#a8a8a8}
+  .hero{position:relative;isolation:isolate;color:#fff}
+  .hero::before{content:"";position:absolute;z-index:-1;top:0;bottom:var(--hero-cut,170px);left:calc(50% - 50vw);right:calc(50% - 50vw);background:#111}
+  .hero .kicker{color:var(--accent)}
+  .hero .sub,.hero p{color:#b8b8b8}
+  .hero .rules{border-top-color:#555}.hero .rules li{border-bottom-color:#2e2e2e;color:#e6e6e6}.hero .rules li b{color:#fff}
+  .heads{gap:16px;border:none;margin-top:36px;color:var(--ink)}
+  .head,.head+.head{background:#fff;border:1px solid #e3e3e3;padding:22px 24px 20px;box-shadow:0 12px 32px rgba(0,0,0,.10)}
+  .head:last-child{border-right:1px solid #e3e3e3}
+  .head{display:flex;flex-direction:column;justify-content:flex-start}.head .spk{margin-top:auto;padding-top:12px}
+  @media (max-width:900px){.head,.head+.head{padding:18px 20px;border:1px solid #e3e3e3}}
+  /* tabs */
+  .tabs{position:sticky;top:49px;z-index:15;background:rgba(255,255,255,.96);display:flex;gap:28px;border-bottom:1px solid var(--rule-strong);margin:56px 0 0;padding-top:6px;overflow-x:auto}
+  .tabs button{background:none;border:none;padding:12px 0 11px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tabs button b{font-weight:500}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  .tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .panel{display:none;padding:44px 0 0}
+  .panel.on{display:block}
+
+  .figure{font-weight:300;font-size:clamp(46px,5.4vw,72px);line-height:1;letter-spacing:-.05em;margin:6px 0 6px}
+  .figure-label{color:var(--muted);font-size:15px;margin-bottom:24px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:0 0 26px;max-width:440px}
+  .stat b{display:block;font-weight:500;font-size:20px}
+  .stat span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+  /* chart */
+  .chart{position:relative;user-select:none}
+  .chart svg{width:100%;display:block;overflow:visible}
+  .chart .line{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
+  .chart .line.acc{stroke:var(--accent-ink)}
+  .chart .area{fill:rgba(20,20,20,.045)}
+  .chart .zero{stroke:var(--rule-strong);stroke-dasharray:2 4}
+  .chart .ref{stroke-dasharray:3 4;stroke-width:1}
+  .chart .reft{font-size:11px;font-family:var(--mono)}
+  .chart .shade{fill:rgba(20,184,102,.07)}
+  .chart .axis{font-size:11px;fill:var(--faint);font-family:var(--mono)}
+  .chart .grid line{stroke:var(--rule)}
+  .chart .cross{stroke:var(--ink);stroke-width:1;opacity:.35}
+  .chart .dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+  .chart .bar-g{fill:var(--gain)} .chart .bar-l{fill:var(--loss)}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.35;padding:7px 9px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .08s}
+  .tip b{font-family:var(--mono);font-weight:500}
+  .cap{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:8px}
+  .cap b{color:var(--ink);font-weight:500}
+  .toggle{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 14px}
+  .toggle button{background:none;border:none;padding:5px 0;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;border-bottom:1.5px solid transparent}
+  .toggle button.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .toggle .sep{width:1px;background:var(--rule-strong);margin:4px 2px}
+
+  /* ledger with bars */
+  .ledger{width:100%;border-top:1px solid var(--ink)}
+  .ledger .row{display:grid;grid-template-columns:86px 1fr 70px 64px 86px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+  .ledger .row.head{color:var(--muted);font-size:12px;padding:7px 0 6px;border-bottom:1px solid var(--rule-strong)}
+  .ledger .r{text-align:right;white-space:nowrap}
+  .ledger .m small{display:block;color:var(--muted);font-size:11px}
+  .ledger .row.total{border-bottom:1px solid var(--ink);font-weight:500}
+  .track{position:relative;height:12px}
+  .track .z{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--rule-strong)}
+  .track .b{position:absolute;top:1px;height:10px}
+  .track .b.g{left:50%;background:var(--gain)}
+  .track .b.l{right:50%;background:var(--loss)}
+  .row.hold .m{color:var(--accent-ink)}
+  @media (max-width:560px){.ledger .row{grid-template-columns:62px 1fr 58px 72px}.ledger .c-pf{display:none}}
+
+  /* heat table */
+  .heat-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+  .heat{width:100%;border-collapse:collapse;border-top:1px solid var(--ink);min-width:760px}
+  .heat th,.heat td{padding:7px 6px;text-align:right;font-size:13px;border-bottom:1px solid var(--rule)}
+  .heat th{font-weight:400;color:var(--muted);font-size:12px;border-bottom:1px solid var(--rule-strong);font-family:var(--sans)}
+  .heat th:first-child,.heat td:first-child{text-align:left;font-family:var(--sans)}
+  .heat td.yr{border-left:1px solid var(--rule-strong);font-weight:500}
+  .heat td.na{color:var(--rule-strong)}
+
+  /* trades */
+  .tbl{width:100%;border-collapse:collapse;border-top:1px solid var(--ink)}
+  .tbl th,.tbl td{padding:7px 6px;font-size:13.5px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+  .tbl th{font-weight:400;color:var(--muted);font-size:12px;border-bottom:1px solid var(--rule-strong)}
+  .tbl td.r,.tbl th.r{text-align:right}
+  .tbl td.n{color:var(--muted);font-family:var(--mono);font-size:12.5px}
+  .tbl tr.day td{background:var(--wash);font-size:12px;color:var(--muted);padding:5px 6px}
+  .tbl tr.day td b{color:var(--ink);font-weight:500;font-family:var(--mono)}
+  .tbl .tag{font-size:10.5px;border:1px solid var(--rule-strong);border-radius:2px;padding:0 4px;color:var(--muted);margin-left:6px}
+  .scroll{max-height:560px;overflow:auto;border-bottom:1px solid var(--rule-strong)}
+  .tbl thead th{position:sticky;top:0;background:#fff;z-index:1}
+  @media (max-width:560px){.tbl .hide-s{display:none}}
+
+  /* phase progress */
+  .phase{margin:0 0 18px}
+  .phase .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
+  .phase .t span:last-child{font-family:var(--mono);color:var(--muted)}
+  .meter{position:relative;height:8px;background:var(--rule)}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+  .meter.done i{background:var(--gain)}
+  .badge{display:inline-block;font-size:11.5px;font-family:var(--mono);padding:2px 7px;border:1px solid var(--gain);color:var(--gain);border-radius:2px;margin-left:8px;vertical-align:2px}
+  .badge.run{border-color:var(--accent-ink);color:var(--accent-ink)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:48px}
+  @media (max-width:900px){.two{grid-template-columns:1fr;gap:32px}}
+  .sec{margin-top:52px}
+  footer{max-width:1240px;margin:0 auto;padding:28px 28px 60px;border-top:1px solid var(--rule);color:var(--muted);font-size:12.5px}
+  footer p{max-width:100ch}
+  @page{size:A4 landscape;margin:10mm}
+  @media print{
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .bar{position:static}.tabs,.cta,.toggle,#lv-filter,#ft-filter,.trades-only{display:none!important}
+    .panel{display:block!important;break-before:page;padding-top:12px}
+    #behind{break-before:page;margin-top:0!important}
+    .hero{padding:28px 0 12px}
+    .two{break-inside:avoid}.ledger,.heat,.team,.stats,.chart{break-inside:avoid}
+    footer{break-before:avoid}
+    .grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;gap:40px!important}
+    .heads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    .head,.head+.head{padding:16px 18px 14px 0!important;border-bottom:none!important;border-right:1px solid var(--rule)!important}.head+.head{padding-left:18px!important}.head:last-child{border-right:none!important}
+    .two{grid-template-columns:1fr 1fr!important;gap:40px!important;margin-top:28px}
+    .team{grid-template-columns:1fr 1fr!important}
+    .seg,.field{display:none!important}.print-only{display:block!important}
+    .figure{font-size:56px}
+    main{padding:0 8px}
+    body{zoom:.74}
+    .hero{break-inside:avoid}
+    h3{break-after:avoid}.sec{break-inside:avoid}
+    .two>div{break-inside:avoid}
+    .two>div:has(>.trades-only){display:none} .sgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important} .scard{padding:10px 10px 8px} .scard .t .tag{display:block;width:max-content;margin:3px 0 0} .sgrid{border-left:none!important} .scard{border-left:1px solid var(--rule)} .scard .v{font-size:22px;margin:4px 0 0} .scard .kv{gap:4px 6px;font-size:11px} #p-strat .sbar{display:none}
+  }
+  .print-only{display:none}
+
+  /* CTA, calculator, team */
+  .cta{margin-top:4px;background:var(--ink);color:#fff;border:none;font:inherit;font-size:15px;padding:12px 18px;cursor:pointer;border-radius:2px;min-height:44px}
+  .cta span{color:var(--accent);margin-left:6px}
+  .cta:hover{background:#000}.cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .seg button{flex:1 1 180px;text-align:left;background:#fff;border:1px solid var(--rule-strong);padding:12px 14px;font:inherit;cursor:pointer;border-radius:2px;min-height:44px}
+  .seg button b{display:block;font-weight:500;font-size:15px}
+  .seg button span{font-size:12.5px;color:var(--muted)}
+  .seg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .field{margin:0 0 20px;max-width:440px}
+  .field label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+  .field label b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .field select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--rule-strong);border-radius:2px;background:#fff;min-height:44px}
+  .field input[type=range]{width:100%;accent-color:var(--accent-ink);min-height:28px}
+  .yb{display:grid;grid-template-columns:52px 1fr 96px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+  .yb .bw{height:12px;background:var(--wash)}.yb .bw i{display:block;height:100%;background:var(--gain)}
+  .yb .bw i.l{background:var(--loss)}
+  .yb .r{text-align:right;font-family:var(--mono)}
+  .warn{font-size:13.5px;color:var(--loss);margin:-8px 0 18px}
+  .team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;border-top:1px solid var(--ink);padding-top:28px}
+  .person{display:block}
+  .ph{width:72px;height:72px;border-radius:50%;background:var(--wash);border:1px solid var(--rule-strong);display:grid;place-items:center;font-family:var(--mono);font-size:20px;color:var(--muted)}
+  .person h3{margin:0 0 2px;font-size:19px}
+  .person .role{color:var(--accent-ink);font-size:13.5px;margin-bottom:10px}
+  .person p{font-size:15px;color:var(--ink)}
+  @media (max-width:760px){.team{grid-template-columns:1fr}}
+  .why{border-left:3px solid var(--accent);background:var(--wash);padding:16px 20px;margin:0 0 26px;max-width:860px}
+  .why p{margin:0 0 8px;font-size:15px}.why p:last-child{margin:0}
+  .sbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:0 0 18px}
+  .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--rule)}
+  .scard{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 18px 14px;break-inside:avoid}
+  .scard .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted)}
+  .scard .t b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:14px}
+  .scard .tag{white-space:nowrap;font-family:var(--mono);font-size:11px;color:var(--accent-ink);border:1px solid var(--accent);border-radius:3px;padding:1px 6px;margin-left:6px}
+  .scard .v{font-family:var(--mono);font-size:26px;letter-spacing:-.03em;margin:8px 0 2px}
+  .scard .chart{margin:6px 0 8px}
+  .scard .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;font-size:12px;color:var(--muted)}
+  .scard .kv b{display:block;font-family:var(--mono);font-weight:500;font-size:13px;color:var(--ink)}
+  .scard .yr{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:10px}
+  .scard .yr i{flex:1;display:block;min-height:1px}
+  .scard .yr i.g{background:var(--gain);opacity:.55}.scard .yr i.l{background:var(--loss);opacity:.6}
+  .scard .yl{display:flex;gap:3px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}.scard .yl span{flex:1;text-align:center}
+
+  @media print{
+    .hero::before{left:-96px;right:-96px;bottom:var(--hero-cut-print,150px)}
+    .head,.head+.head{box-shadow:none!important;border:1px solid #cfcfcf!important;padding:20px 22px 18px!important}
+    .hero{padding-left:20px;padding-right:20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar" role="banner">
+  <div class="bar-inner">
+    <span class="mark">&gt;scape<i></i></span>
+    <span class="upd" id="upd"></span>
+  </div>
+</div>
+
+<main>
+  <!-- overview -->
+  <section class="hero">
+    <div class="grid">
+      <div>
+        <div class="kicker">Systematic intraday index trading</div>
+        <h1>Scape, in numbers</h1>
+        <p class="sub">A portfolio of rule-based strategies on the Nasdaq-100 and the DAX. Below is the record three ways: backtested since 2020, live on an account since 20 October 2026, and a separate prop-firm collection, run on a $100,000 two-step evaluation since 28 October.</p>
+      </div>
+      <div>
+        <ul class="rules">
+          <li><b>Two markets, two sessions.</b> Nasdaq-100 and DAX index CFDs, traded in the London and New York sessions.</li>
+          <li><b>Around 30 strategies</b> running side by side: session and opening-range breakouts, range trades, gap behaviour, trend continuation and a small number of overnight holds.</li>
+          <li><b>Fixed risk.</b> Every trade has a stop set at entry and risks the same amount (1R). Most trades close the same day.</li>
+          <li><b>Fully automated</b> on MetaTrader 5. No discretion: the same rules make every entry and exit.</li>
+          <li><b>Low hit rate by design.</b> About four trades in ten win, and the winners are larger than the losers.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="heads" id="heads"></div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="on" data-p="bt" role="tab"><b>Backtest</b> · since 2020</button>
+    <button data-p="live" role="tab"><b>Live</b> · since 20 Oct</button>
+    <button data-p="eval" role="tab"><b>Prop-firm collection</b> · 8 strategies</button>
+    <button data-p="strat" role="tab"><b>Strategies</b> · one by one</button>
+  </nav>
+
+  <!-- backtest -->
+  <section class="panel on" id="p-bt" role="tabpanel">
+    <div class="grid">
+      <div>
+        <h2>Every strategy together, since 2020</h2>
+        <p class="sub">All strategies on one book, every trade in date order, at a fixed £1,000 risked per trade. January 2020 to today: backtested to 16 October 2026, then the live account's own fills from 20 October.</p>
+        <div class="figure gain" id="bt-fig"></div>
+        <div class="figure-label" id="bt-figl"></div>
+        <div class="stats" id="bt-stats"></div>
+      </div>
+      <div>
+        <div class="toggle" id="bt-range"></div>
+        <div class="chart" id="bt-chart"></div>
+        <div class="cap" id="bt-cap"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Year by year</h3>
+        <div class="ledger" id="bt-years"></div>
+        <p class="fine">R = one trade's risk; at £1,000 a trade, 1R = £1,000. Drawdown is the deepest fall from a high within the year, on daily closes. 2026 = backtest to 16 Oct plus the live account from 20 Oct.</p>
+      </div>
+      <div>
+        <h3>How the record was built</h3>
+        <p class="dim" style="font-size:14.5px">January 2020 to 16 October 2026 is backtested. From 20 October the record continues with the live account's own fills (green on the chart), so 2026 is the whole year to date.</p>
+        <p class="dim" style="font-size:14.5px">Figures include spread and commission at the broker's rates. Each strategy risks the same fixed amount, with no compounding, so years compare like for like.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Month by month, in R</h3>
+      <div class="heat-wrap"><table class="heat" id="bt-heat"></table></div>
+    </div>
+  </section>
+
+  <!-- live -->
+  <section class="panel" id="p-live" role="tabpanel">
+    <div class="grid">
+      <div>
+        <h2>Live since 20 October 2026</h2>
+        <p class="sub">The account's own fills: every trade the strategies have placed live, at £1,000 risked per trade. Real prices, spreads and slippage.</p>
+        <div class="figure gain" id="lv-fig"></div>
+        <div class="figure-label" id="lv-figl"></div>
+        <div class="stats" id="lv-stats"></div>
+      </div>
+      <div>
+        <div class="toggle" id="lv-mode"></div>
+        <div class="chart" id="lv-chart"></div>
+        <div class="cap" id="lv-cap"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Week by week</h3>
+        <div class="ledger" id="lv-weeks"></div>
+      </div>
+      <div>
+        <div class="trades-only"><h3>Every trade</h3>
+        <div class="toggle" id="lv-filter"></div>
+        <div class="scroll"><table class="tbl" id="lv-trades"></table></div>
+        <p class="fine">Strategies are numbered, not named. Times are UK.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- prop-firm evaluation -->
+  <section class="panel" id="p-eval" role="tabpanel">
+    <div class="grid">
+      <div>
+        <h2>Prop-firm collection</h2>
+        <p class="sub">A separate collection of 8 strategies, built to pass prop-firm evaluations: none of them shares a trade with another, and they were picked for the steadiest combined record (see <a href="#strat" onclick="show('strat',true);return false">Strategies</a>). Shown on a $100,000 two-step evaluation at 0.30% of the account ($300) a trade.</p>
+        <div class="figure gain" id="ft-fig"></div>
+        <div class="figure-label" id="ft-figl"></div>
+        <div class="phase" id="ft-ph1"></div>
+        <div class="phase" id="ft-ph2"></div>
+        <div class="stats" id="ft-stats"></div>
+      </div>
+      <div>
+                <div class="chart" id="ft-chart"></div>
+        <div class="cap" id="ft-cap"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <div class="trades-only"><h3>Every trade on the evaluation</h3>
+        <div class="toggle" id="ft-filter"></div>
+        <div class="scroll"><table class="tbl" id="ft-trades"></table></div>
+        <p class="fine" id="ft-note"></p></div>
+      </div>
+      <div>
+        <h3>The evaluation's rules</h3>
+        <ul class="rules" style="margin-bottom:28px">
+          <li><b>Phase 1:</b> make +10% ($10,000), on at least 4 trading days.</li>
+          <li><b>Phase 2:</b> make +5% ($5,000), on at least 4 trading days. No time limit on either.</li>
+          <li><b>Never lose 5% in a day</b>, or fall 10% below the $100,000 start. Breaking either ends the evaluation.</li>
+          <li>After both phases the firm funds the account and pays out a share of the profit.</li>
+        </ul>
+        <h3>The same 8 strategies, backtested</h3>
+        <div class="ledger" id="ft-bt"></div>
+        <p class="fine">At 0.30% of $100,000 a trade, without the evaluation's stop-outs. 2026 runs to 16 October.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- every strategy on its own -->
+  <section class="panel" id="p-strat" role="tabpanel">
+    <h2>Every strategy, on its own</h2>
+    <p class="sub" id="st-sub"></p>
+    <div class="why">
+      <p><b>Why the prop-firm collection uses 8.</b> The 8 were chosen because none of them takes the same trade as another, and as a group they gave the steadiest combined record: the shallowest drawdowns for the return, which is what an evaluation's loss limits reward.</p>
+      <p>The rest of the portfolio adds more upside, but some of those strategies take overlapping trades and some carry other risks, such as more uneven recent results. Running every strategy together has made more in total and also fallen further: <span id="st-dd"></span>.</p>
+    </div>
+    <div class="sbar"><div class="toggle" id="st-filter"></div><div class="toggle" id="st-sort"></div></div>
+    <div class="sgrid" id="st-grid"></div>
+    <p class="fine" style="margin-top:14px">Each strategy is shown at £1,000 a trade (1R). Backtest from January 2020, then that strategy's live trades since 20 October 2026. Drawdowns are measured on daily closes. Strategies are numbered by their first live trade.</p>
+  </section>
+
+  <!-- team -->
+  <section class="sec" id="behind" style="margin-top:96px">
+    <h2>Behind Scape</h2>
+    <p class="sub">The people building it.</p>
+    <div class="team">
+      <div class="person"><div><h3>James Browning</h3><div class="role">Co-founder</div>
+        <p>Serial entrepreneur building automated trading systems since age 13. At 14, he launched the first automated Bitcoin brokerage for virtual game currencies. He later founded ProphetBots, which reached a £48M peak market cap, and now leads Occam Systems, a UK company building automated trading infrastructure for Solana.</p>
+        <p>Across his platforms, users have built 2,000+ trading algorithms and processed $100M+ in volume. He covers product, algorithm research, investor relations, compliance and business development.</p>
+        <p class="dim" style="font-size:14px">London, UK</p></div></div>
+      <div class="person"><div><h3>Archie Green</h3><div class="role">Co-founder</div>
+        <p>Archie has been obsessed with trading throughout his career. After university he joined Paragon Trading LLP, backed by Marex Spectron, where he spent three years trading macro across commodity futures, currencies, bonds and equities. After a year's training he ran his own book for two years, trading through the invasion of Ukraine, the UK mini-budget, the US regional banking crisis and a run of OPEC and central bank decisions.</p>
+        <p>He then moved into investment management at Killik &amp; Co, where he co-manages a £250m client book. Alongside this, he has researched and tested a wide range of systematic technical strategies, including breakouts, pullbacks and mean reversion, combining a quantitative approach with the market instinct and risk discipline that come from running his own book consistently through volatile markets.</p></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Backtest results are hypothetical and were produced with the benefit of hindsight. Live results cover a short period and may not continue. The live record is the account's own fills; the evaluation figures are that account's closed trades and balance. Nothing here is an offer or investment advice. Past performance does not guarantee future results.</p>
+</footer>
+
+<script src="data-f498f2b78f.js"></script>
+<script>
+(() => {
+const S = window.SCAPE, $ = id => document.getElementById(id);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fd = s => { const d = new Date(s.length <= 10 ? s + "T12:00:00Z" : s + ":00Z"); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fds = s => { const d = new Date(s.length <= 10 ? s + "T12:00:00Z" : s + ":00Z"); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const ukT = s => new Date(s + ":00Z").toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+const ukD = s => new Date(s + ":00Z").toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "");
+const fR = (v, dp = 1) => sgn(v) + Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp }) + "R";
+const fM = (v, c = "£", dp = 0) => sgn(v) + c + Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const fK = (v, c = "£") => { const a = Math.abs(v); return sgn(v) + c + (a >= 1e6 ? (a / 1e6).toFixed(2) + "m" : a >= 1e4 ? Math.round(a / 1e3) + "k" : a.toLocaleString("en-GB", { maximumFractionDigits: 0 })); };
+const fP = (v, dp = 2) => sgn(v) + Math.abs(v).toFixed(dp) + "%";
+const cls = v => v > 0 ? "gain" : v < 0 ? "loss" : "dim";
+const stat = (b, s, c = "") => `<div class="stat"><b class="${c}">${b}</b><span>${s}</span></div>`;
+$("upd").textContent = "Updated " + fd(S.built.slice(0, 10));
+
+/* ---------- interactive line / bar chart ---------- */
+// pts: [{x: index-able label, v: value, tip: html}] ; opts: {h, fmtY, refs:[{v,label,color}], shade:[i0,i1], bars:bool, areaBase}
+function chart(el, pts, o = {}) {
+  const W = Math.max(o.mini ? 200 : 320, el.clientWidth), H = o.h || 300, pl = o.mini ? 2 : 8, pr = o.mini ? 2 : 54, pt = o.mini ? 4 : 12, pb = o.mini ? 4 : 24;
+  const vs = pts.map(p => p.v).concat((o.refs || []).map(r => r.v)).concat(o.bars ? [0] : [o.base ?? 0]);
+  let lo = Math.min(...vs), hi = Math.max(...vs); const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  const n = pts.length, X = i => pl + (n <= 1 ? 0 : i / (n - 1)) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const ticks = []; { const span = hi - lo, raw = span / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(+v.toFixed(6)); }
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">`;
+  if (o.shade) s += `<rect class="shade" x="${X(o.shade[0])}" y="${pt}" width="${Math.max(1, X(o.shade[1]) - X(o.shade[0]))}" height="${H - pt - pb}"/>`;
+  if (!o.mini) s += `<g class="grid">` + ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("") + `</g>`;
+  if (!o.mini) s += ticks.map(v => `<text class="axis" x="${W - pr + 8}" y="${Y(v) + 4}">${o.fmtY ? o.fmtY(v) : v}</text>`).join("");
+  s += `<line class="zero" x1="${pl}" x2="${W - pr}" y1="${Y(o.base ?? 0)}" y2="${Y(o.base ?? 0)}"/>`;
+  for (const r of o.refs || []) s += `<line class="ref" stroke="${r.color}" x1="${pl}" x2="${W - pr}" y1="${Y(r.v)}" y2="${Y(r.v)}"/><text class="reft" fill="${r.color}" x="${pl + 4}" y="${Y(r.v) - 5}">${r.label}</text>`;
+  if (o.bars) { const bw = Math.max(1, (W - pl - pr) / n * .7);
+    s += pts.map((p, i) => `<rect class="${p.v >= 0 ? "bar-g" : "bar-l"}" x="${X(i) - bw / 2}" width="${bw}" y="${Math.min(Y(p.v), Y(0))}" height="${Math.max(1, Math.abs(Y(p.v) - Y(0)))}"/>`).join("");
+  } else {
+    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
+    s += `<path class="area" d="${d}L${X(n - 1)},${Y(o.base ?? 0)}L${X(0)},${Y(o.base ?? 0)}Z"/><path class="line" d="${d}"/>`;
+    if (o.seg) for (const [a, b] of o.seg) s += `<path class="line acc" d="${pts.slice(a, b + 1).map((p, k) => `${k ? "L" : "M"}${X(a + k).toFixed(1)},${Y(p.v).toFixed(1)}`).join("")}"/>`;
+  }
+  // x labels
+  const xl = o.xlabels || [];
+  s += xl.map(([i, t]) => `<text class="axis" x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i >= n - 1 ? "end" : "middle"}">${t}</text>`).join("");
+  s += `<line class="cross" x1="0" x2="0" y1="${pt}" y2="${H - pb}" style="display:none"/><circle class="dot" r="3.5" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), cr = svg.querySelector(".cross"), dot = svg.querySelector(".dot"), tip = el.querySelector(".tip");
+  const move = ev => { const r = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((cx - pl) / (W - pl - pr) * (n - 1)))), p = pts[i]; if (!p) return;
+    cr.setAttribute("x1", X(i)); cr.setAttribute("x2", X(i)); cr.style.display = ""; dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(p.v)); dot.style.display = o.bars ? "none" : "";
+    tip.innerHTML = p.tip; tip.style.opacity = 1; tip.style.left = Math.max(70, Math.min(r.width - 70, X(i) / W * r.width)) + "px"; tip.style.top = (Y(p.v) / H * r.height - 10) + "px"; };
+  const out = () => { cr.style.display = dot.style.display = "none"; tip.style.opacity = 0; };
+  svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, { passive: true }); svg.addEventListener("mouseleave", out); svg.addEventListener("touchend", out);
+}
+function toggle(el, opts, on, cb) {
+  el.innerHTML = opts.map(([k, t]) => k === "|" ? `<span class="sep"></span>` : `<button data-k="${k}" class="${k === on ? "on" : ""}">${t}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.k); };
+}
+function ledger(el, rows, head, scale) {
+  el.innerHTML = `<div class="row head"><span>${head[0]}</span><span></span><span class="r">${head[1]}</span><span class="r c-pf">${head[2]}</span><span class="r">${head[3]}</span></div>` +
+    rows.map(r => { const w = Math.min(50, Math.abs(r.v) / scale * 50);
+      return `<div class="row ${r.cls || ""}" title="${r.label.replace(/<[^>]+>/g, "")}: ${r.vs}"><span class="m">${r.label}${r.small ? `<small>${r.small}</small>` : ""}</span><span class="track"><span class="z"></span><span class="b ${r.v >= 0 ? "g" : "l"}" style="width:${w}%"></span></span><span class="r ${cls(r.v)}">${r.vs}</span><span class="r c-pf dim">${r.c2}</span><span class="r ${r.c3c || ""}">${r.c3}</span></div>`; }).join("");
+}
+
+/* ---------- data shaping ---------- */
+const B = S.bt, Lv = S.live, F = S.ev;
+// backtest cumulative by day
+let c = 0; const btPts = B.days.map(([d, r, h]) => ({ d, r, h, v: (c += r) }));
+const btMonths = {}; for (const p of btPts) { const k = p.d.slice(0, 7); btMonths[k] = (btMonths[k] || 0) + p.r; }
+// live cumulative by trade, and by day
+c = 0; const lvPts = Lv.rows.map(t => ({ ...t, v: (c += t.R) }));
+const lvDays = {}; for (const t of Lv.rows) { const k = ukD(t.x); (lvDays[k] = lvDays[k] || { R: 0, n: 0, w: 0 }); lvDays[k].R += t.R; lvDays[k].n++; if (t.R > 0) lvDays[k].w++; }
+// evaluation: % of $100k by closed trade
+c = 0; const ftPts = F.rows.map(t => ({ ...t, v: (c += t.g) / 1000 }));
+const ftP1End = ftPts.filter(t => t.p === 1).length - 1;
+
+/* ---------- headline cards ---------- */
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+$("heads").innerHTML = [
+  { p: "bt", hl: ["Backtest + live", "Jan 2020 – today"], big: fR(B.R, 0), c: "gain", what: `${fK(B.R * 1000)} at £1,000 a trade`,
+    mini: [[B.n.toLocaleString("en-GB"), "trades"], [B.pf.toFixed(2), "profit factor"], [`${B.core.months_up}/${B.core.months}`, "months up"]], sp: btPts.filter((_, i) => i % 5 === 0 || i === btPts.length - 1) },
+  { p: "live", hl: ["Live account", "since 20 Oct 2026"], big: fR(Lv.R, 1), c: cls(Lv.R), what: `${fM(Lv.gbp)} at £1,000 a trade`,
+    mini: [[Lv.n, "trades"], [Lv.pf.toFixed(2), "profit factor"], [Math.round(Lv.wins / Lv.n * 100) + "%", "win rate"]], sp: lvPts },
+  { p: "eval", hl: ["Prop-firm collection", "since 28 Oct 2026"], big: fR(F.p1 / 300 + F.p2 / 300, 1), c: "gain", what: `$100k two-step · phase 1 passed, ${fP(F.p1 / 1000)} in ${days(F.start, F.pass1)} days`,
+    mini: [[fM(F.p1 + F.p2, "$"), "profit"], [F.rows.length, "trades"], [fP(F.p2 / 1000), "phase 2 so far"]], sp: ftPts },
+].map(h => `<button class="head" data-p="${h.p}"><div class="hl"><span>${h.hl[0]}</span><span>${h.hl[1]}</span></div><div class="big ${h.c}">${h.big}</div><div class="what">${h.what}</div>
+  <div class="mini">${h.mini.map(([b, s]) => `<span><b>${b}</b>${s}</span>`).join("")}</div><div class="chart spk" data-k="${h.p}"></div></button>`).join("");
+const SPK = { bt: [btPts, p => `${fd(p.d)}<br><b>${fR(p.v, 0)}</b> since Jan 2020`], live: [lvPts, p => `${fds(ukD(p.x))}<br><b>${fR(p.v)}</b> live`],
+  eval: [ftPts, p => `${fds(ukD(p.x))}<br><b>${fP(p.v)}</b> · ${fR(p.v * 1000 / 300)}`] };
+function drawSparks() { document.querySelectorAll(".spk").forEach(el => { const [pts, tip] = SPK[el.dataset.k]; chart(el, pts.map(p => ({ v: p.v, tip: tip(p) })), { h: 58, mini: true }); }); }
+
+/* ---------- tabs ---------- */
+const drawn = {};
+function show(p, scroll) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".panel").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
+  (DRAW[p] || (() => {}))(); drawn[p] = 1;
+  if (scroll) $("tabs").scrollIntoView({ behavior: "smooth" });
+  history.replaceState(null, "", "#" + p);
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.p); };
+$("heads").onclick = e => { const b = e.target.closest(".head"); if (b) show(b.dataset.p, true); };
+
+/* ---------- backtest panel ---------- */
+let btRange = "all";
+function drawBt() {
+  let pts = btPts; if (btRange !== "all") pts = btPts.filter(p => p.d.startsWith(btRange));
+  const base = btRange === "all" ? 0 : (btPts[btPts.indexOf(pts[0]) - 1] || { v: 0 }).v;
+  const P = pts.map(p => ({ v: p.v - base, tip: `${fd(p.d)}${p.h === 2 ? " · live" : ""}<br><b>${fR(p.v - base)}</b> ${btRange === "all" ? "since Jan 2020" : "in " + btRange} · day ${fR(p.r)}` }));
+  const h0 = pts.findIndex(p => p.h === 1), l0 = pts.findIndex(p => p.h === 2), h1 = l0 >= 0 ? l0 - 1 : pts.length - 1, xl = []; let last = "";
+  pts.forEach((p, i) => { const k = btRange === "all" ? p.d.slice(0, 4) : p.d.slice(0, 7); if (k !== last) { last = k; xl.push([i, btRange === "all" ? k : MON[+p.d.slice(5, 7) - 1]]); } });
+  chart($("bt-chart"), P, { h: 320, fmtY: v => fR(v, 0), seg: l0 >= 0 ? [[Math.max(0, l0 - 1), pts.length - 1]] : null, xlabels: xl.filter((x, i) => btRange !== "all" || i === 0 || true) });
+  const end = P[P.length - 1].v;
+  $("bt-cap").innerHTML = `<span>${fd(pts[0].d)}</span><span>cumulative R, daily${l0 >= 0 ? " · <span style='color:var(--accent-ink)'>green: live</span>" : ""}</span><span>${fd(pts[pts.length - 1].d)}, <b class="${cls(end)}">${fR(end, 0)}</b></span>`;
+}
+function initBt() {
+  $("bt-fig").textContent = fR(B.R, 0); $("bt-figl").innerHTML = `${fK(B.R * 1000)} at £1,000 a trade, ${B.n.toLocaleString("en-GB")} trades, Jan 2020 to ${fd(B.days[B.days.length - 1][0])}`;
+  const yrs = B.years.filter(y => !y.note);
+  const best = yrs.reduce((a, b) => b.R > a.R ? b : a), worst = yrs.reduce((a, b) => b.R < a.R ? b : a);
+  $("bt-stats").innerHTML = stat(B.pf.toFixed(2), "profit factor, all trades") + stat(Math.round(B.wins / B.n * 1000) / 10 + "%", "win rate") +
+    stat(fR(B.dd, 0), "deepest drawdown, daily closes", "loss") + stat(`${B.core.months_up} of ${B.core.months}`, "months positive, 2020 – Jun 2026") +
+    stat(fR(Math.round(B.core.R / 6.5), 0), "average year, 2020 – Jun 2026") + stat(`${fR(worst.R, 0)} · ${worst.y}`, "weakest full year");
+  const yrsAll = B.years, sc = Math.max(...yrsAll.map(y => Math.abs(y.R)));
+  ledger($("bt-years"), yrsAll.map(y => ({ label: y.y, small: y.note || "",
+    cls: y.note ? "hold" : "", v: y.R, vs: fR(y.R, 0), c2: y.pf.toFixed(2), c3: fR(y.dd, 0), c3c: "loss" })), ["Year", "Net", "PF", "Drawdown"], sc);
+  // heat
+  const ys = [...new Set(Object.keys(btMonths).map(k => k.slice(0, 4)))];
+  let h = `<thead><tr><th>Year</th>${MON.map(m => `<th>${m}</th>`).join("")}<th>Year</th></tr></thead><tbody>`;
+  const mx = Math.max(...Object.values(btMonths).map(Math.abs));
+  for (const y of ys) { let t = 0; h += `<tr><td>${y}</td>`;
+    for (let m = 1; m <= 12; m++) { const k = `${y}-${String(m).padStart(2, "0")}`, v = btMonths[k];
+      if (v == null) { h += `<td class="na">–</td>`; continue; } t += v; const a = Math.min(.55, Math.abs(v) / mx * .6 + .04);
+      h += `<td class="${cls(v)}" style="background:${v >= 0 ? `rgba(15,122,69,${a * .35})` : `rgba(180,35,24,${a * .35})`}" title="${MON[m - 1]} ${y}: ${fR(v)}">${Math.round(v)}</td>`; }
+    h += `<td class="yr ${cls(t)}">${fR(t, 0)}</td></tr>`; }
+  $("bt-heat").innerHTML = h + `</tbody>`;
+  toggle($("bt-range"), [["all", "All"], ["|"], ...ys.map(y => [y, y])], "all", k => { btRange = k; drawBt(); });
+  drawBt();
+}
+
+/* ---------- live panel ---------- */
+let lvMode = "trade", lvFilt = "all";
+function drawLv() {
+  if (lvMode === "trade") {
+    const xl = []; let last = "";
+    lvPts.forEach((p, i) => { const k = ukD(p.x).slice(0, 7); if (k !== last) { last = k; xl.push([i, MON[+k.slice(5) - 1]]); } });
+    chart($("lv-chart"), lvPts.map(p => ({ v: p.v, tip: `${fds(ukD(p.x))} · strategy ${p.s} · ${p.m} ${p.d === "l" ? "long" : "short"}<br>trade <b class="">${fR(p.R, 2)}</b> · total <b>${fR(p.v)}</b>` })),
+      { h: 320, fmtY: v => fR(v, 0), xlabels: xl });
+    $("lv-cap").innerHTML = `<span>20 Oct 2026</span><span>cumulative R, trade by trade</span><span>${fds(ukD(Lv.rows[Lv.rows.length - 1].x))}, <b class="${cls(Lv.R)}">${fR(Lv.R)}</b></span>`;
+  } else {
+    const ks = Object.keys(lvDays).sort();
+    chart($("lv-chart"), ks.map(k => ({ v: lvDays[k].R, tip: `${fd(k)}<br><b>${fR(lvDays[k].R)}</b> · ${lvDays[k].n} trades, ${lvDays[k].w} won` })),
+      { h: 320, bars: true, fmtY: v => fR(v, 0), xlabels: ks.map((k, i) => [i, k]).filter(([i, k]) => i === 0 || k.slice(5, 7) !== ks[i - 1].slice(5, 7)).map(([i, k]) => [i, MON[+k.slice(5, 7) - 1]]) });
+    const up = ks.filter(k => lvDays[k].R > 0).length;
+    $("lv-cap").innerHTML = `<span>${ks.length} trading days</span><span>net R per day</span><span><b>${up}</b> up, <b>${ks.length - up}</b> down</span>`;
+  }
+}
+function tradeRows(rows, money) {
+  let h = "", cur = null;
+  const byDay = {}; for (const t of rows) { const k = ukD(t.x); (byDay[k] = byDay[k] || 0); byDay[k] += money ? t.g : t.R; }
+  for (const t of rows.slice().reverse()) { const k = ukD(t.x);
+    if (k !== cur) { cur = k; h += `<tr class="day"><td colspan="6">${fd(k)} <span style="float:right"><b class="${cls(byDay[k])}">${money ? fM(byDay[k], "$", 2) : fR(byDay[k], 2)}</b></span></td></tr>`; }
+    h += `<tr><td class="n">${String(t.s).padStart(2, "0")}</td><td>${t.m}</td><td class="hide-s">${t.d === "l" ? "Long" : "Short"}</td><td class="hide-s n">${ukT(t.e)}–${ukT(t.x)}</td>
+      <td class="r ${cls(t.R)}">${fR(t.R, 2)}</td><td class="r ${cls(t.R)}">${money ? fM(t.g, "$", 2) : fM(t.g)}${t.p === 2 ? `<span class="tag">P2</span>` : ""}</td></tr>`; }
+  return `<thead><tr><th>#</th><th>Market</th><th class="hide-s">Side</th><th class="hide-s">In – out</th><th class="r">R</th><th class="r">${money ? "$" : "£"}</th></tr></thead><tbody>${h}</tbody>`;
+}
+function initLv() {
+  $("lv-fig").textContent = fR(Lv.R); $("lv-fig").className = "figure " + cls(Lv.R);
+  const ks = Object.keys(lvDays).sort();
+  $("lv-figl").innerHTML = `${fM(Lv.gbp)} at £1,000 a trade, ${Lv.n} trades in ${ks.length} trading days`;
+  $("lv-stats").innerHTML = stat(Lv.pf.toFixed(2), "profit factor") + stat(Math.round(Lv.wins / Lv.n * 1000) / 10 + "%", "win rate") +
+    stat(fR(Lv.dd), "deepest drop from a high", "loss") + stat(fR(Lv.R / ks.length, 2), "average per trading day") +
+    stat(Lv.strategies, "strategies that have traded") + stat(`${ks.filter(k => lvDays[k].R > 0).length} of ${ks.length}`, "days positive");
+  // weeks (Mon-start, UK)
+  const wk = {}; for (const k of ks) { const d = new Date(k + "T12:00:00Z"), m = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    (wk[m] = wk[m] || { R: 0, n: 0, w: 0 }); wk[m].R += lvDays[k].R; wk[m].n += lvDays[k].n; wk[m].w += lvDays[k].w; }
+  const W = Object.keys(wk).sort(), sc = Math.max(...W.map(k => Math.abs(wk[k].R)));
+  ledger($("lv-weeks"), W.map(k => ({ label: fds(k), small: "week of", v: wk[k].R, vs: fR(wk[k].R), c2: wk[k].n + " tr", c3: Math.round(wk[k].w / wk[k].n * 100) + "% won", c3c: "dim" }))
+    .concat([{ label: "Total", cls: "total", v: 0, vs: fR(Lv.R), c2: Lv.n + " tr", c3: Math.round(Lv.wins / Lv.n * 100) + "% won" }]), ["Week", "Net", "Trades", "Win rate"], sc);
+  const filt = () => $("lv-trades").innerHTML = tradeRows(Lv.rows.filter(t => lvFilt === "all" || (lvFilt === "w" ? t.R > 0 : t.R <= 0)));
+  toggle($("lv-filter"), [["all", `All ${Lv.n}`], ["w", `Wins ${Lv.wins}`], ["l", `Losses ${Lv.n - Lv.wins}`]], "all", k => { lvFilt = k; filt(); }); filt();
+  toggle($("lv-mode"), [["trade", "Cumulative"], ["day", "By day"]], "trade", k => { lvMode = k; drawLv(); });
+  drawLv();
+}
+
+/* ---------- prop-firm evaluation panel ---------- */
+let ftFilt = "all";
+function drawFt() {
+  const red = "#b42318", grn = "#0f7a45";
+  const refs = [{ v: 10, label: "Phase 1 target +10%", color: grn }, { v: -10, label: "Fail line −10%", color: red }];
+  const xl = []; let last = ""; ftPts.forEach((p, i) => { const k = ukD(p.x).slice(0, 7); if (k !== last) { last = k; xl.push([i, MON[+k.slice(5) - 1]]); } });
+  chart($("ft-chart"), ftPts.map(p => ({ v: p.v, tip: `${fds(ukD(p.x))} · strategy ${p.s} · ${p.m}${p.p === 2 ? " · phase 2, provisional" : ""}<br>trade <b>${fM(p.g, "$", 2)}</b> (${fR(p.R, 2)}) · account <b>${fP(p.v)}</b>` })),
+    { h: 320, fmtY: v => fP(v, 0), refs, xlabels: xl, seg: ftP1End < ftPts.length - 1 ? [[ftP1End, ftPts.length - 1]] : null });
+  $("ft-cap").innerHTML = `<span>28 Oct 2026, <b>$100,000</b></span><span>closed trades, % of $100k · <span style="color:var(--accent-ink)">green: phase 2</span></span><span>now <b>$${(100000 + F.p1 + F.p2).toLocaleString("en-GB", { minimumFractionDigits: 2 })}</b> overall</span>`;
+}
+function initFt() {
+  const r1 = F.p1 / 300, r2 = F.p2 / 300;
+  $("ft-fig").textContent = fR(r1 + r2); $("ft-figl").innerHTML = `${fM(F.p1 + F.p2, "$", 2)} on $100,000 (${fP((F.p1 + F.p2) / 1000)}) at $300 a trade · phase 1 passed on ${fd(F.pass1)}, ${days(F.start, F.pass1)} days after the start`;
+  $("ft-ph1").innerHTML = `<div class="t"><span>Phase 1 · target +10% <span class="badge">passed</span></span><span>${fP(F.p1 / 1000)} · ${fR(r1)}</span></div><div class="meter done"><i style="width:100%"></i></div>`;
+  const p2w = Math.max(0, Math.min(100, F.p2 / 5000 * 100));
+  $("ft-ph2").innerHTML = `<div class="t"><span>Phase 2 · target +5% <span class="badge run">in progress</span></span><span>${fP(F.p2 / 1000)} · ${fR(r2)} of +5%</span></div><div class="meter"><i style="width:${p2w}%"></i></div>`;
+  $("ft-stats").innerHTML = stat(fR(r1), "phase 1 return, " + F.n1 + " trades", "gain") + stat(Math.round(F.w1 / F.n1 * 1000) / 10 + "%", "win rate, phase 1") +
+    stat(fP(F.dd1 / 1000) + " · " + fR(F.dd1 / 300), "deepest drop, phase 1", "loss") + stat("Never", "daily or overall loss limit hit");
+  const P2n = F.rows.filter(t => t.p === 2).length;
+  const filt = () => $("ft-trades").innerHTML = tradeRows(F.rows.filter(t => ftFilt === "all" || (ftFilt === "1" ? t.p === 1 : t.p === 2)), true);
+  toggle($("ft-filter"), [["all", `All ${F.rows.length}`], ["1", `Phase 1 · ${F.n1}`], ["2", `Phase 2 · ${P2n}`]], "all", k => { ftFilt = k; filt(); }); filt();
+  $("ft-note").innerHTML = `Phase 1 rows are the evaluation account's own closed-trade list, to the cent. Phase 2 (P2) rows are provisional until reconciled with the account's trade list: they add to ${fM(F.p2_rows, "$", 2)}, while the account balance shows ${fM(F.p2, "$", 2)}, the figure used everywhere else on this page. Strategies are numbered, not named; times are UK.`;
+  const sc = Math.max(...S.bt8.years.map(y => Math.abs(y.R * .3)));
+  ledger($("ft-bt"), S.bt8.years.map(y => ({ label: y.y.replace(" (to 16 Oct)", "").replace("2026 H2", "Jul–Oct 26").replace("2026 H1", "Jan–Jun 26"), v: y.R * .3, vs: fP(y.R * .3, 1), c2: y.pf.toFixed(2), c3: fR(y.R, 0), c3c: cls(y.R) })),
+    ["Year", "Return", "PF", "R"], sc);
+  drawFt();
+}
+
+/* ---------- every strategy ---------- */
+let stF = "all", stS = "num";
+function drawSt() {
+  const A = S.strat, n8 = A.filter(x => x.in8).length;
+  $("st-sub").textContent = `All ${A.length} strategies, each with its own backtest since 2020 and its live record since 20 October. The ${n8} in the prop-firm collection are marked.`;
+  $("st-dd").textContent = `the deepest drop for all ${A.length} together was ${fR(B.dd, 0)}, against ${fR(S.bt8.ddR, 0)} for the 8`;
+  let L = A.filter(x => stF === "all" || (stF === "8") === x.in8);
+  L = L.slice().sort((a, b) => stS === "R" ? b.R - a.R : stS === "pf" ? (b.pf || 0) - (a.pf || 0) : stS === "dd" ? b.dd - a.dd : a.s - b.s);
+    $("st-grid").innerHTML = L.map(x => `<div class="scard"><div class="t"><span><b>Strategy ${String(x.s).padStart(2, "0")}</b>${x.in8 ? `<span class="tag">Prop-firm 8</span>` : ""}</span><span>${x.m}</span></div>
+    <div class="v ${cls(x.R)}">${fR(x.R, 0)}</div><div class="fine" style="margin:0">since Jan 2020 · live ${fR(x.lR, 1)} on ${x.ln} trade${x.ln === 1 ? "" : "s"}</div>
+    <div class="chart" data-s="${x.s}"></div>
+    <div class="kv"><span><b>${x.pf ? x.pf.toFixed(2) : "–"}</b>profit factor</span><span><b>${Math.round(x.w)}%</b>win rate</span><span><b>${Math.round(x.tpy)}</b>trades a year</span>
+      <span><b class="loss">${fR(x.dd, 0)}</b>deepest drop</span><span><b>${x.up}/${x.mo}</b>months up</span><span><b>${x.n.toLocaleString("en-GB")}</b>backtest trades</span></div>
+    <div class="yr">${(yh => x.yrs.map(([y, r]) => `<i class="${r >= 0 ? "g" : "l"}" style="height:${Math.max(4, Math.abs(r) / yh * 100)}%" title="${y}: ${fR(r, 1)}"></i>`).join(""))(Math.max(...x.yrs.map(y => Math.abs(y[1]))))}</div>
+    <div class="yl">${x.yrs.map(([y]) => `<span>${y.slice(2)}</span>`).join("")}</div></div>`).join("");
+  $("st-grid").querySelectorAll(".chart").forEach(el => { const x = A.find(a => a.s == el.dataset.s);
+    chart(el, x.curve.map(([d, v]) => ({ v, tip: `${fd(d)}<br><b>${fR(v, 1)}</b>` })), { h: 64, mini: true }); });
+}
+toggle($("st-filter"), [["all", "All"], ["8", "Prop-firm 8"], ["rest", "The rest"]], "all", k => { stF = k; drawSt(); });
+toggle($("st-sort"), [["num", "By number"], ["R", "By return"], ["pf", "By profit factor"], ["dd", "By drawdown"]], "num", k => { stS = k; drawSt(); });
+const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt };
+initBt(); initLv(); initFt(); drawSparks();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const p = document.querySelector(".panel.on").id.slice(2); DRAW[p](); drawSparks(); }, 120); });
+const h0 = location.hash.slice(1); if (DRAW[h0]) show(h0); else drawBt();
+function drawAll() { document.querySelectorAll(".panel").forEach(x => x.classList.add("on")); Object.values(DRAW).forEach(f => f()); drawSparks(); }
+addEventListener("beforeprint", drawAll);
+addEventListener("afterprint", () => show((document.querySelector(".tabs button.on") || {}).dataset?.p || "bt"));
+if (location.hash === "#print") drawAll();
+})();
+</script>
+</body>
+</html>
