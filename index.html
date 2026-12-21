@@ -247,9 +247,9 @@
   .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
   @media (max-width:900px){.pp-two{grid-template-columns:1fr}}
   .pp-h{font-size:17px;font-weight:600;margin:26px 0 10px}
-  .pp-hero{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--rule)}
-  .pp-hero div b{display:block;font-family:var(--mono);font-size:28px;font-weight:500;line-height:1.15}
-  .pp-hero div span{font-size:12.5px;color:var(--muted)}
+  .pp-hero{max-width:640px;margin:0 0 24px}
+  .pp-hero .r{font-family:var(--sans);letter-spacing:0;display:flex;align-items:center;gap:14px;padding:12px 0;font-size:16px}.pp-hero .r+.r{border-top:1px solid var(--rule)}
+  .pp-hero .r span{flex:1}.pp-hero .r em{font-style:normal;font-family:var(--mono);font-size:16px}
   .pp-big{display:flex;gap:48px;margin:0 0 12px}.pp-big b{display:block;font-family:var(--mono);font-size:40px;font-weight:500;line-height:1.1}.pp-big span{font-size:13px;color:var(--muted)}
   .pp-p{font-size:14.5px;margin:26px 0 8px;max-width:100ch}
   .pp-ul{padding-left:18px;margin:0}.pp-ul li{margin:0 0 8px;font-size:14.5px}
@@ -694,10 +694,8 @@ toggle($("st-sort"), [["num", "By number"], ["R", "By return"], ["pf", "By profi
 /* ---------- proposal ---------- */
 function drawProp() {
   const P = S.prop; if (!P) return;
-  $("pp-hero").innerHTML = `<div title="Source: Lux Trading Firm figures, cited by EarnForex"><b class="loss">96%</b><span>of traders fail prop-firm evaluations</span></div>
-    <div><b class="gain">Passed first time</b><span>phase 1 · fully automated</span></div>
-    <div><b>${fP(F.p1 / 1000)}</b><span>in ${days(F.start, F.pass1)} days</span></div>
-    <div><b>0</b><span>loss limits hit</span></div>`;
+  $("pp-hero").innerHTML = `<div class="r" title="Source: Lux Trading Firm figures, cited by EarnForex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Traders on their first prop-firm evaluation</span><em class="loss">96% fail</em></div>
+    <div class="r"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f7a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Scape</b></span><em class="gain">passed first time</em></div>`;
   const b = P.books, c = b.cur, A = b.all, N = n => "#" + String(n).padStart(2, "0"), w = N(P.watch[0]), R0 = v => fR(v, 0);
   $("pp-summary").innerHTML = `<div class="pp-big"><div><b class="gain">${R0(c.ryr)}</b><span>a year · the current 8</span></div><div><b class="gain">${R0(A.ryr)}</b><span>a year · all 30</span></div></div>
     <p><b>Keep the current 8.</b> They make about ${R0(c.ryr)} a year with a worst drop of ${R0(c.dd)} and a profit factor of ${c.pf.toFixed(2)}. All 30 together make more than three times as much, ${R0(A.ryr)} a year, but their worst drop is also more than three times deeper, because so many of them overlap and lose at the same time.</p>`;
