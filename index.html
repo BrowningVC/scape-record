@@ -247,10 +247,12 @@
   .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
   @media (max-width:900px){.pp-two{grid-template-columns:1fr}}
   .pp-h{font-size:17px;font-weight:600;margin:26px 0 10px}
+  .pp-p{font-size:14.5px;margin:26px 0 8px;max-width:100ch}
   .pp-ul{padding-left:18px;margin:0}.pp-ul li{margin:0 0 8px;font-size:14.5px}
   #p-prop .tbl td,#p-prop .tbl th{font-size:13px}
   #p-prop .tbl td.c,#p-prop .tbl th.c{text-align:right}#p-prop .tbl .hl{background:var(--wash)}
   .pp-tag{font-size:10.5px;border:1px solid #b42318;color:#b42318;border-radius:2px;padding:0 4px;margin-left:6px}
+  @media print{#behind{display:block!important}}
 </style>
 </head>
 <body>
@@ -269,7 +271,7 @@
       <div>
         <div class="kicker">Systematic intraday index trading</div>
         <h1>Scape, in numbers</h1>
-        <p class="sub">A portfolio of rule-based strategies on the Nasdaq-100 and the DAX. Below is the record three ways: backtested since 2020, live on an account since 20 October 2026, and a separate prop-firm collection, run on a $100,000 two-step evaluation since 28 October.</p>
+        <p class="sub">A portfolio of rule-based strategies on the Nasdaq-100 and the DAX. Below is the record three ways: backtested since 2020, live on an account since 20 October 2026, and a separate live prop-firm collection, run on a $100,000 two-step evaluation since 28 October.</p>
       </div>
       <div>
         <ul class="rules">
@@ -288,7 +290,7 @@
   <nav class="tabs" id="tabs" role="tablist">
     <button class="on" data-p="bt" role="tab"><b>Backtest</b> · since 2020</button>
     <button data-p="live" role="tab"><b>Live</b> · since 20 Oct</button>
-    <button data-p="eval" role="tab"><b>Prop-firm collection</b> · 8 strategies</button>
+    <button data-p="eval" role="tab"><b>Live prop-firm collection</b> · 8 strategies</button>
     <button data-p="strat" role="tab"><b>Strategies</b> · one by one</button>
     <button data-p="prop" role="tab"><b>Proposal</b> · the set from here</button>
   </nav>
@@ -361,7 +363,7 @@
   <section class="panel" id="p-eval" role="tabpanel">
     <div class="grid">
       <div>
-        <h2>Prop-firm collection</h2>
+        <h2>Live prop-firm collection</h2>
         <p class="sub">A separate collection of 8 strategies, built to pass prop-firm evaluations: none of them shares a trade with another, and they were picked for the steadiest combined record (see <a href="#strat" onclick="show('strat',true);return false">Strategies</a>). Shown on a $100,000 two-step evaluation at 0.30% of the account ($300) a trade.</p>
         <div class="figure gain" id="ft-fig"></div>
         <div class="figure-label" id="ft-figl"></div>
@@ -411,23 +413,16 @@
 
   <section class="panel" id="p-prop" role="tabpanel">
     <h2>Proposal</h2>
-    <p class="sub" style="max-width:70ch">Which strategies to run from here, for the best chance of steady profit.</p>
     <div class="why" id="pp-summary"></div>
     <div class="pp-two">
+      <div><h3 class="pp-h">The 8 against all 30, at 0.25% a trade</h3><table class="tbl" id="pp-books"></table></div>
       <div>
-        <h3 class="pp-h">The options</h3>
-        <table class="tbl" id="pp-books"></table>
-        <h3 class="pp-h">The 8</h3>
-        <table class="tbl" id="pp-eight"></table>
-      </div>
-      <div>
-        <h3 class="pp-h">Why these 8</h3><ul class="pp-ul" id="pp-why"></ul>
-        <h3 class="pp-h">What we checked since July</h3><ul class="pp-ul" id="pp-checked"></ul>
-        <h3 class="pp-h">Returns by risk per trade</h3>
-        <table class="tbl" id="pp-risk"></table>
-        <p class="fine" id="pp-note"></p>
+        <h3 class="pp-h">Running all 30: the upside</h3><ul class="pp-ul" id="pp-up"></ul>
+        <h3 class="pp-h">Running all 30: the downside</h3><ul class="pp-ul" id="pp-down"></ul>
       </div>
     </div>
+    <p class="pp-p" id="pp-eight"></p>
+    <p class="fine" id="pp-note"></p>
   </section>
 
   <!-- team -->
@@ -449,7 +444,7 @@
   <p>Backtest results are hypothetical and were produced with the benefit of hindsight. Live results cover a short period and may not continue. The live record is the account's own fills; the evaluation figures are that account's closed trades and balance. Nothing here is an offer or investment advice. Past performance does not guarantee future results.</p>
 </footer>
 
-<script src="data-effb3087bb.js"></script>
+<script src="data-06a2c4cb64.js"></script>
 <script>
 (() => {
 const S = window.SCAPE, $ = id => document.getElementById(id);
@@ -547,7 +542,7 @@ $("heads").innerHTML = [
     mini: mini3(RB), sp: btPts.filter((_, i) => i % 5 === 0 || i === btPts.length - 1) },
   { p: "live", hl: ["Live account", "since 20 Oct 2026"], big: fR(Lv.R, 1), c: cls(Lv.R), what: `${fM(Lv.gbp)} at £1,000 a trade`,
     mini: mini3(RL), sp: lvPts },
-  { p: "eval", hl: ["Prop-firm collection", "since 28 Oct 2026"], big: fR(F.p1 / 300 + F.p2 / 300, 1), c: "gain", what: `${fM(F.p1 + F.p2, "$")} at $300 a trade`,
+  { p: "eval", hl: ["Live prop-firm collection", "since 28 Oct 2026"], big: fR(F.p1 / 300 + F.p2 / 300, 1), c: "gain", what: `${fM(F.p1 + F.p2, "$")} at $300 a trade`,
     mini: mini3(RF), sp: ftPts },
 ].map(h => `<button class="head" data-p="${h.p}"><div class="hl"><span>${h.hl[0]}</span><span>${h.hl[1]}</span></div><div class="big ${h.c}">${h.big}</div><div class="what">${h.what}</div>
   <div class="mini">${h.mini.map(([b, s]) => `<span><b>${b}</b>${s}</span>`).join("")}</div><div class="chart spk" data-k="${h.p}"></div></button>`).join("");
@@ -561,6 +556,7 @@ function show(p, scroll) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   document.querySelectorAll(".panel").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
   (DRAW[p] || (() => {}))(); drawn[p] = 1;
+  $("behind").style.display = p === "bt" ? "" : "none";
   if (scroll) $("tabs").scrollIntoView({ behavior: "smooth" });
   history.replaceState(null, "", "#" + p);
 }
@@ -694,25 +690,21 @@ toggle($("st-sort"), [["num", "By number"], ["R", "By return"], ["pf", "By profi
 /* ---------- proposal ---------- */
 function drawProp() {
   const P = S.prop; if (!P) return;
-  const b = P.books, c = b.cur, h = b.cur_half, N = n => "#" + String(n).padStart(2, "0"), w = N(P.watch[0]), x = N(P.plus), f = P.check.folds;
-  const pct = (r, v) => fP(v * r, 0);
-  $("pp-summary").innerHTML = `<p><b>Keep the current 8.</b> They make about ${fR(c.ryr, 0)} a year against a worst drop of ${fR(c.dd, 0)}, with a profit factor of ${c.pf.toFixed(2)}, and ${c.mu} of ${c.mn} months were positive. That is as much return for each unit of drawdown as running all 30, from about a quarter of the strategies, and no other set we tested beat them reliably. To earn more, raise the risk per trade rather than add strategies. Around 0.25% a trade is the sensible level: about ${pct(0.25, c.ryr)} a year on the record so far, and about ${pct(0.25, h.ryr)} if the edge halves.</p>`;
-  const cols = [["Current 8", c, 1], ["8 + " + x, b.plus2, 0], ["All 30", b.all, 0]];
-  const L = [["Return a year", v => fR(v.ryr, 0)], ["Profit factor", v => v.pf.toFixed(2)], ["Worst drop", v => fR(v.dd, 0)], ["Return a year ÷ worst drop", v => v.rdd.toFixed(1)],
-    ["Months positive", v => `${v.mu}/${v.mn}`], ["Since 1 July", v => fR(v.jul, 0)], ["Live since 20 Oct", v => fR(v.live, 0)]];
-  $("pp-books").innerHTML = `<thead><tr><th></th>${cols.map(([t, , hl]) => `<th class="c ${hl ? "hl" : ""}">${t}</th>`).join("")}</tr></thead><tbody>` +
-    L.map(([l, fn]) => `<tr><td>${l}</td>${cols.map(([, v, hl]) => `<td class="c ${hl ? "hl" : ""}">${fn(v)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
-  $("pp-eight").innerHTML = `<thead><tr><th>#</th><th>Market</th><th class="c">Profit factor</th><th class="c">Return a year</th><th class="c">Since 1 July</th></tr></thead><tbody>` +
-    P.rows8.map(r => `<tr><td class="n">${N(r.s)}</td><td>${r.m}${r.watch ? `<span class="pp-tag">watch</span>` : ""}</td><td class="c">${r.pf.toFixed(2)}</td><td class="c">${fR(r.ryr, 0)}</td><td class="c ${cls(r.jul)}">${fR(r.jul)}</td></tr>`).join("") + `</tbody>`;
-  $("pp-why").innerHTML = `<li>Each one made money in the held-back months (1 July to 16 October 2026), which were kept aside while the strategies were built, and kept working when its settings were moved a little.</li>
-    <li>No two take the same trade. Strategies that move together were grouped, and only one per group was kept.</li>
-    <li>Together they give the steadiest record: the same profit factor as running all 30, with under a third of the worst drop.</li>`;
-  $("pp-checked").innerHTML = `<li><b>7 of the 8 are on or above their usual pace.</b> ${w} is behind, so it is on watch: drop it if its profit factor is still below 1.0 after 60 live trades.</li>
-    <li><b>Nothing outside the 8 is worth adding.</b> ${P.low.map(N).join(", ")} are well off their usual pace. Adding ${x}, the best of the rest, adds about ${fR(b.plus2.ryr - c.ryr, 0)} a year but deepens the worst drop from ${fR(c.dd, 0)} to ${fR(b.plus2.dd, 0)}.</li>
-    <li><b>Re-picking doesn't help.</b> Choosing strategies on recent months alone did worse than picking at random from each group (${fR(P.check.picked)} vs ${fR(P.check.random_median)} per strategy, live). Building the best-looking set from past years did no better than the 8 in the years that followed.</li>`;
-  $("pp-risk").innerHTML = `<thead><tr><th>Risk a trade</th><th class="c">Return a year</th><th class="c">Worst drop</th><th class="c">If the edge halves</th></tr></thead><tbody>` +
-    [0.25, 0.5, 1].map(r => `<tr class="${r === 0.25 ? "hl" : ""}"><td>${r.toFixed(2)}%</td><td class="c gain">${pct(r, c.ryr)}</td><td class="c loss">${pct(r, c.dd)}</td><td class="c">${pct(r, h.ryr)} a year, drop ${pct(r, h.dd)}</td></tr>`).join("") + `</tbody>`;
-  $("pp-note").textContent = "All figures cover 2 Jan 2020 to 18 Dec 2026: backtest to 16 October 2026, then live fills. Each strategy is at 1R a trade. Returns are % of the starting balance, with no compounding, and are a guide, not a forecast. The 8 were chosen using the July to October months, so only the live record since 20 October is fully new to them.";
+  const b = P.books, c = b.cur, ch = b.cur_half, A = b.all, Ah = b.all_half, N = n => "#" + String(n).padStart(2, "0"), w = N(P.watch[0]);
+  const r = 0.25, p = v => fP(v * r, 0), p1 = v => fP(v * r, 1);
+  $("pp-summary").innerHTML = `<p><b>Keep the current 8, at about 0.25% a trade.</b> On the record so far that is about ${p(c.ryr)} a year with a worst drop of ${p(c.dd)}, and about ${p(ch.ryr)} a year if the edge halves. All 30 together would have made more than three times as much, but with drops more than three times deeper. Because so many of the 30 overlap, their losses tend to come at the same time.</p>`;
+  const L = [["Return a year", v => p(v.ryr), "gain"], ["…if the edge halves", (v, h) => p(h.ryr), "gain"], ["Worst drop", v => p(v.dd), "loss"], ["…if the edge halves", (v, h) => p(h.dd), "loss"],
+    ["Worst single day", v => p1(v.worst), "loss"], ["Jul–Oct 2026 (held back)", v => `${p(v.jR)} <span class="dim">· drop ${p(v.jdd)}</span>`, ""], ["Live since 20 Oct", v => p(v.live), "gain"],
+    ["Profit factor", v => v.pf.toFixed(2), ""], ["Months positive", v => `${v.mu}/${v.mn}`, ""]];
+  $("pp-books").innerHTML = `<thead><tr><th></th><th class="c hl">Current 8</th><th class="c">All 30</th></tr></thead><tbody>` +
+    L.map(([l, fn, k]) => `<tr><td>${l}</td><td class="c hl ${k}">${fn(c, ch)}</td><td class="c ${k}">${fn(A, Ah)}</td></tr>`).join("") + `</tbody>`;
+  $("pp-up").innerHTML = `<li>About ${(A.ryr / c.ryr).toFixed(1)}× the return at the same risk a trade (${p(A.ryr)} against ${p(c.ryr)} a year).</li>
+    <li>More months positive (${A.mu} against ${c.mu} of ${c.mn}), and more profit live so far (${p(A.live)} against ${p(c.live)}).</li>`;
+  $("pp-down").innerHTML = `<li>The same profit factor (${A.pf.toFixed(2)}), so the extra return comes with deeper drops: ${p(A.dd)} at worst, ${p(Ah.dd)} if the edge halves.</li>
+    <li>Many of the 30 overlap: some pairs move together almost every day (up to ${A.maxc.toFixed(2)}). In July to October 2026 the full set fell ${p(A.jdd).replace("−", "")} while the 8 made money. Its worst single day was ${p1(A.worst)}.</li>
+    <li>Run at a third of the risk (about 0.08% a trade), all 30 give roughly what the 8 give, with nearly four times as many trades to manage.</li>`;
+  $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each made money in the held-back months, held up when its settings were moved a little, and takes no trade another one takes. ${w} is on watch: drop it if its profit factor is still below 1.0 after 60 live trades. Adding other strategies, or re-picking on recent results, did not improve the set.`;
+  $("pp-note").textContent = "Returns are % of the starting balance at 0.25% a trade, with no compounding: backtest from 2 Jan 2020 to 16 Oct 2026, then live fills to 18 Dec 2026. They are a guide, not a forecast. The 8 were chosen using the July to October months, so their result in those months flatters them. Only the live record since 20 October is fully new data.";
 }
 const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: drawProp };
 initBt(); initLv(); initFt(); drawSparks();
