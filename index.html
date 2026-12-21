@@ -247,6 +247,14 @@
   .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
   @media (max-width:900px){.pp-two{grid-template-columns:1fr}}
   .pp-h{font-size:17px;font-weight:600;margin:26px 0 10px}
+  .pp-hero{background:#111;color:#fff;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:0;margin:0 0 22px;border-radius:2px;overflow:hidden}
+  .pp-hero>div{padding:26px 30px}.pp-hero>div+div{border-left:1px solid #2a2a2a}
+  .pp-hero .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;margin:0 0 10px}
+  .pp-hero .n{font-family:var(--mono);font-size:54px;line-height:1;font-weight:500;margin:0 0 10px}
+  .pp-hero .n.bad{color:#ff6b5e}.pp-hero .n.good{color:#3ddc84}
+  .pp-hero p{margin:0;color:#cfcfcf;font-size:14.5px}.pp-hero p b{color:#fff}
+  .pp-hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pp-hero .chips span{font-size:12px;border:1px solid #3a3a3a;border-radius:2px;padding:3px 8px;color:#e6e6e6}
+  @media (max-width:900px){.pp-hero{grid-template-columns:1fr}.pp-hero>div+div{border-left:none;border-top:1px solid #2a2a2a}}
   .pp-big{display:flex;gap:48px;margin:0 0 12px}.pp-big b{display:block;font-family:var(--mono);font-size:40px;font-weight:500;line-height:1.1}.pp-big span{font-size:13px;color:var(--muted)}
   .pp-p{font-size:14.5px;margin:26px 0 8px;max-width:100ch}
   .pp-ul{padding-left:18px;margin:0}.pp-ul li{margin:0 0 8px;font-size:14.5px}
@@ -414,6 +422,7 @@
 
   <section class="panel" id="p-prop" role="tabpanel">
     <h2>Proposal</h2>
+    <div class="pp-hero" id="pp-hero"></div>
     <div class="why" id="pp-summary"></div>
     <div class="pp-two">
       <div><h3 class="pp-h">The 8 against all 30, at 1R a trade</h3><table class="tbl" id="pp-books"></table></div>
@@ -691,6 +700,9 @@ toggle($("st-sort"), [["num", "By number"], ["R", "By return"], ["pf", "By profi
 /* ---------- proposal ---------- */
 function drawProp() {
   const P = S.prop; if (!P) return;
+  $("pp-hero").innerHTML = `<div><div class="k">The industry</div><div class="n bad">~86%</div><p>of traders fail prop-firm evaluations. Only about 1 in 7 reach a funded account.<sup>1</sup></p></div>
+    <div><div class="k">Scape</div><div class="n good">Passed first time</div><p><b>Phase 1 of a $100,000 two-step evaluation, on our first attempt, run entirely by our automated intraday strategies.</b> No manual trades, no discretion.</p>
+    <div class="chips"><span>${fP(F.p1 / 1000)} in ${days(F.start, F.pass1)} days</span><span>no daily or overall loss limit ever hit</span><span>phase 2 under way: ${fP(F.p2 / 1000)}</span></div></div>`;
   const b = P.books, c = b.cur, A = b.all, N = n => "#" + String(n).padStart(2, "0"), w = N(P.watch[0]), R0 = v => fR(v, 0);
   $("pp-summary").innerHTML = `<div class="pp-big"><div><b class="gain">${R0(c.ryr)}</b><span>a year · the current 8</span></div><div><b class="gain">${R0(A.ryr)}</b><span>a year · all 30</span></div></div>
     <p><b>Keep the current 8.</b> They make about ${R0(c.ryr)} a year with a worst drop of ${R0(c.dd)} and a profit factor of ${c.pf.toFixed(2)}. All 30 together make more than three times as much, ${R0(A.ryr)} a year, but their worst drop is also more than three times deeper, because so many of them overlap and lose at the same time.</p>`;
@@ -705,7 +717,7 @@ function drawProp() {
     <li>Many of the 30 overlap, and some pairs move together almost every day (up to ${A.maxc.toFixed(2)}). In July to October 2026 the full set fell ${R0(-A.jdd).replace("+", "")} while the 8 made ${R0(c.jR)}. Its worst single day was ${fR(A.worst)}, against ${fR(c.worst)} for the 8.</li>
     <li>At a third of the size per trade, all 30 give roughly what the 8 give, with nearly four times as many trades to manage.</li>`;
   $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each made money in the held-back months, held up when its settings were moved a little, and takes no trade another one takes. ${w} is on watch: drop it if its profit factor is still below 1.0 after 60 live trades. Adding other strategies, or re-picking on recent results, did not improve the set.`;
-  $("pp-note").textContent = "R is the amount risked on one trade. Every strategy is at 1R a trade, with no compounding. The figures run from 2 Jan 2020 to 18 Dec 2026: backtest to 16 Oct 2026, then the live account's fills. The 8 were chosen using July to October 2026. Past results do not guarantee future returns.";
+  $("pp-note").textContent = "R is the amount risked on one trade. Every strategy is at 1R a trade, with no compounding. The figures run from 2 Jan 2020 to 18 Dec 2026: backtest to 16 Oct 2026, then the live account's fills. ¹ FPFX Tech data across 10 prop firms, reported by Finance Magnates, September 2024: about 14% of evaluation participants reached funded status. The 8 were chosen using July to October 2026. Past results do not guarantee future returns.";
 }
 const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: drawProp };
 initBt(); initLv(); initFt(); drawSparks();
