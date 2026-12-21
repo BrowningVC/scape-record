@@ -494,16 +494,32 @@ const lvDays = {}; for (const t of Lv.rows) { const k = ukD(t.x); (lvDays[k] = l
 // evaluation: % of $100k by closed trade
 c = 0; const ftPts = F.rows.map(t => ({ ...t, v: (c += t.g) / 1000 }));
 const ftP1End = ftPts.filter(t => t.p === 1).length - 1;
+// the same record stats for all three: daily closes in R
+function rec(daily, pf, wins, n) {
+  const ks = Object.keys(daily).sort(), mo = {}; let c = 0, pk = 0, dd = 0;
+  for (const k of ks) { c += daily[k]; pk = Math.max(pk, c); dd = Math.min(dd, c - pk); mo[k.slice(0, 7)] = (mo[k.slice(0, 7)] || 0) + daily[k]; }
+  const M = Object.values(mo);
+  return { pf, win: wins / n * 100, n, dd, mUp: M.filter(v => v > 0).length, mN: M.length, avg: c / ks.length, dUp: ks.filter(k => daily[k] > 0).length, dN: ks.length };
+}
+function pfOf(rows) { let w = 0, l = 0; for (const t of rows) t.R > 0 ? w += t.R : l -= t.R; return l ? w / l : 0; }
+const btD = {}; for (const [d, r] of B.days) btD[d] = (btD[d] || 0) + r;
+const ftD = {}; for (const t of F.rows) { const k = ukD(t.x); ftD[k] = (ftD[k] || 0) + t.R; }
+const lvD = {}; for (const k in lvDays) lvD[k] = lvDays[k].R;
+const RB = rec(btD, B.pf, B.wins, B.n), RL = rec(lvD, Lv.pf, Lv.wins, Lv.n), RF = rec(ftD, pfOf(F.rows), F.rows.filter(t => t.R > 0).length, F.rows.length);
+const mini3 = r => [[r.n.toLocaleString("en-GB"), "trades"], [r.pf.toFixed(2), "profit factor"], [`${r.mUp}/${r.mN}`, "months up"]];
+const stat6 = r => stat(r.pf.toFixed(2), "profit factor") + stat(Math.round(r.win * 10) / 10 + "%", "win rate") +
+  stat(fR(r.dd, r.dd < -100 ? 0 : 1), "deepest drawdown, daily closes", "loss") + stat(`${r.mUp} of ${r.mN}`, "months positive") +
+  stat(fR(r.avg, 2), "average per trading day") + stat(`${r.dUp} of ${r.dN}`, "days positive");
 
 /* ---------- headline cards ---------- */
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 $("heads").innerHTML = [
   { p: "bt", hl: ["Backtest + live", "Jan 2020 – today"], big: fR(B.R, 0), c: "gain", what: `${fK(B.R * 1000)} at £1,000 a trade`,
-    mini: [[B.n.toLocaleString("en-GB"), "trades"], [B.pf.toFixed(2), "profit factor"], [`${B.core.months_up}/${B.core.months}`, "months up"]], sp: btPts.filter((_, i) => i % 5 === 0 || i === btPts.length - 1) },
+    mini: mini3(RB), sp: btPts.filter((_, i) => i % 5 === 0 || i === btPts.length - 1) },
   { p: "live", hl: ["Live account", "since 20 Oct 2026"], big: fR(Lv.R, 1), c: cls(Lv.R), what: `${fM(Lv.gbp)} at £1,000 a trade`,
-    mini: [[Lv.n, "trades"], [Lv.pf.toFixed(2), "profit factor"], [Math.round(Lv.wins / Lv.n * 100) + "%", "win rate"]], sp: lvPts },
-  { p: "eval", hl: ["Prop-firm collection", "since 28 Oct 2026"], big: fR(F.p1 / 300 + F.p2 / 300, 1), c: "gain", what: `$100k two-step · phase 1 passed, ${fP(F.p1 / 1000)} in ${days(F.start, F.pass1)} days`,
-    mini: [[fM(F.p1 + F.p2, "$"), "profit"], [F.rows.length, "trades"], [fP(F.p2 / 1000), "phase 2 so far"]], sp: ftPts },
+    mini: mini3(RL), sp: lvPts },
+  { p: "eval", hl: ["Prop-firm collection", "since 28 Oct 2026"], big: fR(F.p1 / 300 + F.p2 / 300, 1), c: "gain", what: `${fM(F.p1 + F.p2, "$")} at $300 a trade`,
+    mini: mini3(RF), sp: ftPts },
 ].map(h => `<button class="head" data-p="${h.p}"><div class="hl"><span>${h.hl[0]}</span><span>${h.hl[1]}</span></div><div class="big ${h.c}">${h.big}</div><div class="what">${h.what}</div>
   <div class="mini">${h.mini.map(([b, s]) => `<span><b>${b}</b>${s}</span>`).join("")}</div><div class="chart spk" data-k="${h.p}"></div></button>`).join("");
 const SPK = { bt: [btPts, p => `${fd(p.d)}<br><b>${fR(p.v, 0)}</b> since Jan 2020`], live: [lvPts, p => `${fds(ukD(p.x))}<br><b>${fR(p.v)}</b> live`],
@@ -538,9 +554,7 @@ function initBt() {
   $("bt-fig").textContent = fR(B.R, 0); $("bt-figl").innerHTML = `${fK(B.R * 1000)} at £1,000 a trade, ${B.n.toLocaleString("en-GB")} trades, Jan 2020 to ${fd(B.days[B.days.length - 1][0])}`;
   const yrs = B.years.filter(y => !y.note);
   const best = yrs.reduce((a, b) => b.R > a.R ? b : a), worst = yrs.reduce((a, b) => b.R < a.R ? b : a);
-  $("bt-stats").innerHTML = stat(B.pf.toFixed(2), "profit factor, all trades") + stat(Math.round(B.wins / B.n * 1000) / 10 + "%", "win rate") +
-    stat(fR(B.dd, 0), "deepest drawdown, daily closes", "loss") + stat(`${B.core.months_up} of ${B.core.months}`, "months positive, 2020 – Jun 2026") +
-    stat(fR(Math.round(B.core.R / 6.5), 0), "average year, 2020 – Jun 2026") + stat(`${fR(worst.R, 0)} · ${worst.y}`, "weakest full year");
+  $("bt-stats").innerHTML = stat6(RB);
   const yrsAll = B.years, sc = Math.max(...yrsAll.map(y => Math.abs(y.R)));
   ledger($("bt-years"), yrsAll.map(y => ({ label: y.y, small: y.note || "",
     cls: y.note ? "hold" : "", v: y.R, vs: fR(y.R, 0), c2: y.pf.toFixed(2), c3: fR(y.dd, 0), c3c: "loss" })), ["Year", "Net", "PF", "Drawdown"], sc);
@@ -587,10 +601,8 @@ function tradeRows(rows, money) {
 function initLv() {
   $("lv-fig").textContent = fR(Lv.R); $("lv-fig").className = "figure " + cls(Lv.R);
   const ks = Object.keys(lvDays).sort();
-  $("lv-figl").innerHTML = `${fM(Lv.gbp)} at £1,000 a trade, ${Lv.n} trades in ${ks.length} trading days`;
-  $("lv-stats").innerHTML = stat(Lv.pf.toFixed(2), "profit factor") + stat(Math.round(Lv.wins / Lv.n * 1000) / 10 + "%", "win rate") +
-    stat(fR(Lv.dd), "deepest drop from a high", "loss") + stat(fR(Lv.R / ks.length, 2), "average per trading day") +
-    stat(Lv.strategies, "strategies that have traded") + stat(`${ks.filter(k => lvDays[k].R > 0).length} of ${ks.length}`, "days positive");
+  $("lv-figl").innerHTML = `${fM(Lv.gbp)} at £1,000 a trade, ${Lv.n} trades, 20 Oct 2026 to ${fd(ks[ks.length - 1])}`;
+  $("lv-stats").innerHTML = stat6(RL);
   // weeks (Mon-start, UK)
   const wk = {}; for (const k of ks) { const d = new Date(k + "T12:00:00Z"), m = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     (wk[m] = wk[m] || { R: 0, n: 0, w: 0 }); wk[m].R += lvDays[k].R; wk[m].n += lvDays[k].n; wk[m].w += lvDays[k].w; }
@@ -615,12 +627,11 @@ function drawFt() {
 }
 function initFt() {
   const r1 = F.p1 / 300, r2 = F.p2 / 300;
-  $("ft-fig").textContent = fR(r1 + r2); $("ft-figl").innerHTML = `${fM(F.p1 + F.p2, "$", 2)} on $100,000 (${fP((F.p1 + F.p2) / 1000)}) at $300 a trade · phase 1 passed on ${fd(F.pass1)}, ${days(F.start, F.pass1)} days after the start`;
+  $("ft-fig").textContent = fR(r1 + r2); $("ft-figl").innerHTML = `${fM(F.p1 + F.p2, "$")} at $300 a trade, ${F.rows.length} trades, 28 Oct 2026 to ${fd(Object.keys(ftD).sort().pop())}<br><span class="dim">$100k two-step: phase 1 passed on ${fd(F.pass1)}, ${days(F.start, F.pass1)} days in; no daily or overall loss limit ever hit</span>`;
   $("ft-ph1").innerHTML = `<div class="t"><span>Phase 1 · target +10% <span class="badge">passed</span></span><span>${fP(F.p1 / 1000)} · ${fR(r1)}</span></div><div class="meter done"><i style="width:100%"></i></div>`;
   const p2w = Math.max(0, Math.min(100, F.p2 / 5000 * 100));
   $("ft-ph2").innerHTML = `<div class="t"><span>Phase 2 · target +5% <span class="badge run">in progress</span></span><span>${fP(F.p2 / 1000)} · ${fR(r2)} of +5%</span></div><div class="meter"><i style="width:${p2w}%"></i></div>`;
-  $("ft-stats").innerHTML = stat(fR(r1), "phase 1 return, " + F.n1 + " trades", "gain") + stat(Math.round(F.w1 / F.n1 * 1000) / 10 + "%", "win rate, phase 1") +
-    stat(fP(F.dd1 / 1000) + " · " + fR(F.dd1 / 300), "deepest drop, phase 1", "loss") + stat("Never", "daily or overall loss limit hit");
+  $("ft-stats").innerHTML = stat6(RF);
   const P2n = F.rows.filter(t => t.p === 2).length;
   const filt = () => $("ft-trades").innerHTML = tradeRows(F.rows.filter(t => ftFilt === "all" || (ftFilt === "1" ? t.p === 1 : t.p === 2)), true);
   toggle($("ft-filter"), [["all", `All ${F.rows.length}`], ["1", `Phase 1 · ${F.n1}`], ["2", `Phase 2 · ${P2n}`]], "all", k => { ftFilt = k; filt(); }); filt();
