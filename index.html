@@ -244,6 +244,22 @@
     .head,.head+.head{box-shadow:none!important;border:1px solid #cfcfcf!important;padding:20px 22px 18px!important}
     .hero{padding-left:20px;padding-right:20px}
   }
+  #p-prop .scroll{max-height:none;overflow:auto}
+  .pp-h{font-size:19px;font-weight:600;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--rule-strong)}
+  .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:start}
+  @media (max-width:900px){.pp-two{grid-template-columns:1fr}}
+  .pp-p{max-width:86ch;color:var(--muted);font-size:14.5px;margin:0 0 14px}
+  .pp-ol{padding-left:20px;margin:0 0 12px}.pp-ol li{margin:0 0 8px}
+  #p-prop .tbl td,#p-prop .tbl th{font-size:12.5px;padding:6px 6px}
+  #p-prop .tbl tr.in td{background:var(--wash)}
+  #p-prop .tbl td.mono{font-family:var(--mono)}
+  .pp-rank{display:inline-block;width:70px;height:6px;background:var(--rule);position:relative;vertical-align:middle;margin-right:6px}
+  .pp-rank i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}.pp-rank.lo i{background:#b42318}
+  .pp-tag{font-size:10.5px;border:1px solid var(--rule-strong);border-radius:2px;padding:0 4px;color:var(--muted);margin-right:4px;white-space:nowrap}
+  .pp-tag.k{border-color:var(--ink);color:var(--ink)}.pp-tag.a{border-color:var(--accent-ink);color:var(--accent-ink)}.pp-tag.w{border-color:#b42318;color:#b42318}
+  #pp-reasons ul{padding-left:18px;margin:0}#pp-reasons li{margin:0 0 10px;font-size:14.5px}
+  #pp-books th.c,#pp-books td.c{text-align:right}#pp-books td.hl,#pp-books th.hl{background:var(--wash)}
+  @media print{#p-prop .pp-scroll{max-height:none!important;overflow:visible!important}#p-prop .pp-h{break-before:auto}#pp-since,#pp-tests{break-inside:auto}}
 </style>
 </head>
 <body>
@@ -283,6 +299,7 @@
     <button data-p="live" role="tab"><b>Live</b> · since 20 Oct</button>
     <button data-p="eval" role="tab"><b>Prop-firm collection</b> · 8 strategies</button>
     <button data-p="strat" role="tab"><b>Strategies</b> · one by one</button>
+    <button data-p="prop" role="tab"><b>Proposal</b> · the set from here</button>
   </nav>
 
   <!-- backtest -->
@@ -401,6 +418,39 @@
     <p class="fine" style="margin-top:14px">Each strategy is shown at £1,000 a trade (1R). Backtest from January 2020, then that strategy's live trades since 20 October 2026. Drawdowns are measured on daily closes. Strategies are numbered by their first live trade.</p>
   </section>
 
+  <section class="panel" id="p-prop" role="tabpanel">
+    <h2>Proposal</h2>
+    <p class="sub" style="max-width:70ch">Why the prop-firm collection runs these 8 strategies, how all 30 have done since 1 July 2026, and the set we would run from here.</p>
+    <div class="why" id="pp-summary"></div>
+
+    <h3 class="pp-h">1 · Why these 8</h3>
+    <div class="pp-two">
+      <div>
+        <p>The 8 were picked on 27 October 2026. Every strategy had to clear three tests:</p>
+        <ol class="pp-ol">
+          <li><b>Make money in the held-back months</b>, 1 July to 16 October 2026. These months were kept aside while the strategies were built, so they are a fair test.</li>
+          <li><b>Hold up when its settings are moved a little</b>, so the result is not one lucky setting.</li>
+          <li><b>Take no trade that another pick takes.</b> Strategies whose daily results move together are put in the same overlap group, and only one strategy per group is picked.</li>
+        </ol>
+        <p>Five existing strategies cleared all three tests. Three new rules (#22, #24, #25) each passed a one-off test on the same months. Together the 8 made money in those months while the full set of 30 lost, with a far shallower drop. That matters because an evaluation's loss limits punish deep drops.</p>
+        <div class="stats" id="pp-why-stats" style="max-width:none;grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      </div>
+      <div><div class="scroll pp-scroll"><table class="tbl" id="pp-tests"></table></div></div>
+    </div>
+
+    <h3 class="pp-h">2 · Every strategy since 1 July</h3>
+    <p class="pp-p">This compares each strategy's result since 1 July with every stretch of the same length in its own 2020 to June 2026 history. A rank of 50% is a typical stretch. A rank under 10% means it has done worse than nine in ten past stretches. The held-back months are backtest; from 20 October these are the live account's own fills.</p>
+    <div class="scroll"><table class="tbl" id="pp-since"></table></div>
+    <div class="why" id="pp-check" style="margin-top:22px"></div>
+
+    <h3 class="pp-h">3 · The proposal</h3>
+    <div class="pp-two">
+      <div id="pp-reasons"></div>
+      <div><div class="scroll"><table class="tbl" id="pp-books"></table></div>
+        <p class="fine" id="pp-books-note"></p></div>
+    </div>
+  </section>
+
   <!-- team -->
   <section class="sec" id="behind" style="margin-top:96px">
     <h2>Behind Scape</h2>
@@ -420,7 +470,7 @@
   <p>Backtest results are hypothetical and were produced with the benefit of hindsight. Live results cover a short period and may not continue. The live record is the account's own fills; the evaluation figures are that account's closed trades and balance. Nothing here is an offer or investment advice. Past performance does not guarantee future results.</p>
 </footer>
 
-<script src="data-f498f2b78f.js"></script>
+<script src="data-c813834b1c.js"></script>
 <script>
 (() => {
 const S = window.SCAPE, $ = id => document.getElementById(id);
@@ -662,7 +712,45 @@ function drawSt() {
 }
 toggle($("st-filter"), [["all", "All"], ["8", "Prop-firm 8"], ["rest", "The rest"]], "all", k => { stF = k; drawSt(); });
 toggle($("st-sort"), [["num", "By number"], ["R", "By return"], ["pf", "By profit factor"], ["dd", "By drawdown"]], "num", k => { stS = k; drawSt(); });
-const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt };
+/* ---------- proposal ---------- */
+function drawProp() {
+  const P = S.prop; if (!P) return;
+  const b = P.books, c = b.cur, q = b.prop, A = b.all, add = P.add.map(n => "#" + String(n).padStart(2, "0")).join(", "), wat = P.watch.map(n => "#" + String(n).padStart(2, "0")).join(", ");
+  const N = n => "#" + String(n).padStart(2, "0"), pf = v => v == null ? "–" : v.toFixed(2), row = n => P.rows.find(r => r.s === n);
+  const ra = row(P.add[0]), rw = row(P.watch[0]);
+  $("pp-summary").innerHTML = `<p><b>In short:</b> keep the 8 and add ${add}, a DAX strategy that sits in an overlap group of its own. Spread the same total risk over nine strategies, ${q.risk.toFixed(2)}% a trade instead of ${c.risk.toFixed(2)}%. Keep ${wat} on watch.</p>
+    <p>Nothing since July calls for dropping any of the 8, and picking strategies on their last few months has not helped (section 2). The gain comes from a ninth strategy that shares no trades with the rest. In the simulated evaluations it lifts the pass chance from ${c.half.pass}% to ${q.half.pass}% when every strategy's edge is halved, at the cost of a deeper worst stretch in the backtest.</p>`;
+  $("pp-why-stats").innerHTML = stat(fR(c.jR), "the 8 together, held-back months", "gain") + stat(fR(A.jR), "all 30 together, same months", cls(A.jR)) + stat(fR(c.jdd) + " vs " + fR(A.jdd, 0), "deepest drop in those months, 8 vs all 30", "loss");
+  $("pp-tests").innerHTML = `<thead><tr><th>#</th><th>Market</th><th>Group</th><th class="r">Held-back months</th><th class="r">PF</th><th>27 October result</th></tr></thead><tbody>` +
+    P.rows.map(r => `<tr class="${r.in8 ? "in" : ""}"><td class="n">${N(r.s)}</td><td>${r.m}</td><td class="mono">${r.g}</td><td class="r ${cls(r.jR)}">${fR(r.jR)}</td><td class="r">${pf(r.jpf)}</td>
+      <td>${r.in8 ? `<span class="pp-tag k">in the 8</span>` : ""}<span class="dim">${r.why8}</span></td></tr>`).join("") + `</tbody>`;
+  const rk = r => `<span class="pp-rank ${r.pct < 10 ? "lo" : ""}"><i style="width:${r.pct}%"></i></span>${r.pct}%`;
+  const tag = r => (r.in8 ? `<span class="pp-tag k">in the 8</span>` : "") + (!r.in8 && r.prop ? `<span class="pp-tag a">proposed</span>` : "") + (r.watch ? `<span class="pp-tag w">watch</span>` : "");
+  $("pp-since").innerHTML = `<thead><tr><th>#</th><th>Market</th><th>Group</th><th class="r">Held-back months</th><th class="r">Live since 20 Oct</th><th class="r">Since 1 Jul</th><th class="r">PF</th><th class="r">Typical for its history</th><th>Rank vs its own history</th><th></th></tr></thead><tbody>` +
+    P.rows.slice().sort((x, y) => y.pct - x.pct || x.s - y.s).map(r => `<tr class="${r.prop ? "in" : ""}"><td class="n">${N(r.s)}</td><td>${r.m}</td><td class="mono">${r.g}</td>
+      <td class="r ${cls(r.jR)}">${fR(r.jR)}</td><td class="r ${cls(r.lR)}">${fR(r.lR)} <span class="dim">(${r.ln})</span></td><td class="r ${cls(r.fR)}"><b>${fR(r.fR)}</b></td><td class="r">${pf(r.fpf)}</td>
+      <td class="r dim">${fR(r.typ)}</td><td>${rk(r)}</td><td>${tag(r)}</td></tr>`).join("") + `</tbody>`;
+  const low = P.rows.filter(r => r.pct < 10).map(r => N(r.s));
+  const k = P.check;
+  $("pp-check").innerHTML = `<p><b>What this shows.</b> Of the 8, ${P.rows.filter(r => r.in8 && r.pct >= 30).length} are running at or above the 30% rank, and three are well above their usual pace. ${wat} is the weakest of the 8, at the ${rw.pct}% rank: ${fR(rw.fR)} since July and ${fR(rw.lR)} on ${rw.ln} live trades. That is a poor run, not yet a broken one. The clear outliers, under the 10% rank, are ${low.join(", ")}. None of them is in the 8.</p>
+    <p><b>Does picking on recent months help?</b> We tested it. Taking the best strategy in each overlap group on the held-back months alone, then following those picks live, made ${fR(k.picked)} per strategy, against ${fR(k.random_median)} for picking at random within each group. A few months of results does not reliably separate strategies. So the proposal does not swap strategies on recent form; it adds independence instead.</p>`;
+  $("pp-reasons").innerHTML = `<ul>
+    <li><b>Add ${add}.</b> It is the only overlap group not already in the 8 that is holding its long-run pace: its rank is ${ra.pct}%, ${fR(ra.fR)} since July against a typical ${fR(ra.typ)}. Its largest overlap with any of the 8 is ${P.add_c.maxc.toFixed(2)}, so it adds a new source of trades rather than more of the same. It lost ${fR(-ra.jR).replace("+", "")} in the held-back months and has made ${fR(ra.lR)} live; it is added for its full record and its independence, not that recent run.</li>
+    <li><b>Same total risk, spread wider.</b> At ${q.risk.toFixed(2)}% a trade, nine strategies carry about what eight do at ${c.risk.toFixed(2)}%. The book's steadiness (Sharpe ratio, 2020 to June 2026) rises from ${c.sh.toFixed(2)} to ${q.sh.toFixed(2)}, and the average overlap between pairs falls from ${c.meanc.toFixed(2)} to ${q.meanc.toFixed(2)}.</li>
+    <li><b>Better when the edge fades.</b> We simulated a two-step $100k evaluation, starting on every trading day since 2020. If each strategy keeps only half its backtest edge, the pass chance within 12 months rises from ${c.half.pass}% to ${q.half.pass}%, and failures fall from ${c.half.fail}% to ${q.half.fail}%.</li>
+    <li><b>The cost.</b> If the full backtest edge holds, the pass chance is a little lower, ${c.full.pass}% against ${q.full.pass}%. The worst stretch is also deeper, ${fR(c.hdd)} against ${fR(q.hdd)} at 1R each, because ${add} had its own bad run in the held-back months.</li>
+    <li><b>Keep ${wat}, on watch.</b> The agreed rule is to review after about 200 live trades, and to drop any strategy that runs below a profit factor of 1.0 over more than 60 of them. ${wat} has ${rw.ln} live trades, so it has not reached that point.</li>
+    <li><b>Why not 10.</b> Every other overlap group is already covered. A tenth strategy would come from a group that is already in the set and would take trades another pick already takes. The one group left out entirely (${row(3).g}) sits at the bottom of its own history since July.</li>
+    <li><b>Limits.</b> This set was chosen knowing the results up to 18 December, so no unseen data is left to test it on. The real test starts from here, and only two months of live trading exist so far.</li></ul>`;
+  const cols = [["Current 8", c, 1], ["Proposed 9", q, 1], ["8, drop " + wat, b.alt_seven, 0], ["8, swap " + wat + " for " + add, b.alt_swap, 0], ["All 30", A, 0]];
+  const L = [["Strategies", x => x.n], ["Risk a trade", x => x.risk.toFixed(2) + "%"], ["2020 – Jun 2026", x => fR(x.hR, 0)], ["Deepest drop, daily", x => fR(x.hdd, 0)], ["Sharpe ratio", x => x.sh.toFixed(2)],
+    ["Months positive", x => `${x.mu}/${x.mn}`], ["Held-back months", x => fR(x.jR)], ["Live since 20 Oct", x => fR(x.lR)], ["Deepest drop since 1 Jul", x => fR(x.fdd)], ["Worst day", x => fR(x.worst)],
+    ["Largest overlap, any pair", x => x.maxc.toFixed(2)], ["Pass in 12 mo, full edge", x => x.full.pass + "%"], ["Pass in 12 mo, half edge", x => x.half.pass + "%"], ["Fail, half edge", x => x.half.fail + "%"], ["Typical months to pass, half edge", x => x.half.mo]];
+  $("pp-books").innerHTML = `<thead><tr><th></th>${cols.map(([h, , hl]) => `<th class="c ${hl ? "hl" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+    L.map(([l, fn]) => `<tr><td>${l}</td>${cols.map(([, x, hl]) => `<td class="c ${hl ? "hl" : ""}">${fn(x)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+  $("pp-books-note").textContent = "R figures are at 1R (£1,000) a strategy so the sets compare like for like; the evaluation figures use each set's own risk a trade. Pass chances come from a simulated two-step evaluation ($100k, +10% then +5%, 5% daily and 10% overall loss limits), started on every trading day from 2020 on daily closes. They are a guide, not a forecast. Figures here are on the same broker-cost basis as the rest of this page, so a few differ slightly from the research figures used on 27 October.";
+}
+const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: drawProp };
 initBt(); initLv(); initFt(); drawSparks();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const p = document.querySelector(".panel.on").id.slice(2); DRAW[p](); drawSparks(); }, 120); });
 const h0 = location.hash.slice(1); if (DRAW[h0]) show(h0); else drawBt();
