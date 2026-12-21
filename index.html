@@ -727,6 +727,7 @@ if (location.hash === "#print") drawAll();
 (function () {
   if (location.hostname !== "browningvc.github.io" || location.hash === "#print" || navigator.webdriver) return;
   var E = "https://scape-tracker.lumbridgeps.workers.dev/api/v";
+  try { var nt = new URLSearchParams(location.search).get("notrack"); if (nt === "1") localStorage.setItem("sv_off", "1"); if (nt === "0") localStorage.removeItem("sv_off"); if (localStorage.getItem("sv_off")) return; } catch (e) {}
   function rid() { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   var vid; try { vid = localStorage.getItem("sv_vid") || rid(); localStorage.setItem("sv_vid", vid); } catch (e) { vid = rid(); }
   var q = new URLSearchParams(location.search), sid = rid(), tab = location.hash.slice(1) || "bt";
