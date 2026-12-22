@@ -427,6 +427,12 @@
       </div>
     </div>
     <p class="pp-p" id="pp-eight"></p>
+    <h3 class="pp-h">The 8, compounding: a fixed % of the account on every trade</h3>
+    <p class="pp-p" id="pp-cx" style="margin-top:0"></p>
+    <div class="sbar"><div class="toggle" id="pp-ctog"></div></div>
+    <div class="chart" id="pp-chart"></div>
+    <div style="overflow-x:auto"><table class="tbl" id="pp-comp"></table></div>
+    <p class="fine" id="pp-cfine" style="margin-top:10px"></p>
   </section>
 
   <!-- team -->
@@ -448,7 +454,7 @@
   <p>Backtest results are hypothetical and were produced with the benefit of hindsight. Live results cover a short period and may not continue. The live record is the account's own fills; the evaluation figures are that account's closed trades and balance. Nothing here is an offer or investment advice. Past performance does not guarantee future results.</p>
 </footer>
 
-<script src="data-69b13f4926.js"></script>
+<script src="data-547d5e0221.js"></script>
 <script>
 (() => {
 const S = window.SCAPE, $ = id => document.getElementById(id);
@@ -712,7 +718,23 @@ function drawProp() {
     <li>At a third of the size per trade, all 30 give roughly what the 8 give, with nearly four times as many trades to manage.</li>`;
   $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each made money in the held-back months, held up when its settings were moved a little, and takes no trade another one takes. ${w} is on watch: drop it if its profit factor is still below 1.0 after 60 live trades. Adding other strategies, or re-picking on recent results, did not improve the set.`;
 }
-const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: drawProp };
+let ppK = "0.5";
+function drawComp() {
+  const P = S.prop, C = P && P.comp; if (!C || !$("pp-comp")) return;
+  const m = a => "£" + (a >= 1e6 ? (a / 1e6).toLocaleString("en-GB", { maximumFractionDigits: a >= 1e8 ? 0 : 1 }) + "m" : Math.round(a).toLocaleString("en-GB"));
+  const c0 = C[0], yrs = Object.keys(c0.yrs), last = yrs[yrs.length - 1];
+  $("pp-cx").innerHTML = `£100,000 on ${fd(c0.from)}, risking a fixed share of the balance on each trade of the 8, with every gain kept in the account. Backtest to 16 October 2026, then the live trades.`;
+  $("pp-comp").innerHTML = `<thead><tr><th>Risk a trade</th><th class="c">£100,000 becomes</th><th class="c">A year</th><th class="c">Worst drop</th><th class="c">Worst day</th>` +
+    yrs.map(y => `<th class="c">${y === last ? `${y} <span class="dim">(to ${fds(c0.to)})</span>` : y}</th>`).join("") + `</tr></thead><tbody>` +
+    C.map(c => `<tr${String(c.pct) === ppK ? ' class="hl"' : ""}><td>${c.pct}%</td><td class="c gain">${m(c.end)}</td><td class="c gain">${fP(c.cagr, 0)}</td><td class="c loss">${fP(c.dd, 0)}</td><td class="c loss">${fP(c.worst, 1)}</td>` +
+      yrs.map(y => `<td class="c ${c.yrs[y] >= 0 ? "gain" : "loss"}">${fP(c.yrs[y], 0)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
+  const c = C.find(x => String(x.pct) === ppK) || C[1], L = v => Math.log10(v);
+  const xl = []; c.pts.forEach(([d], i) => { if (d.slice(5, 7) === "01" || i === 0) xl.push([i, d.slice(0, 4)]); });
+  chart($("pp-chart"), c.pts.map(([d, v]) => ({ v: L(v), tip: `${fd(d)}<br><b>${m(v)}</b>` })), { h: 280, base: L(1e5), xlabels: xl.filter((x, i) => i % 1 === 0), fmtY: v => m(10 ** v) });
+  $("pp-cfine").innerHTML = `Log scale: each step up the chart is the same percentage gain. A year = the compound annual rate over the whole period. Worst drop = the deepest fall from a high, on daily closes. Each day's trades are sized on that morning's balance. These figures assume every trade could be placed at the same costs at any size. At the larger balances that is not realistic (broker size limits, market depth, slippage), so the later years at 0.75% and 1% show the arithmetic, not an expected result. Past results, mostly backtest, do not guarantee future returns.`;
+}
+toggle($("pp-ctog"), [["0.25", "0.25%"], ["0.5", "0.5%"], ["0.75", "0.75%"], ["1", "1%"]], ppK, k => { ppK = k; drawComp(); });
+const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: () => { drawProp(); drawComp(); } };
 initBt(); initLv(); initFt(); drawSparks();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const p = document.querySelector(".panel.on").id.slice(2); DRAW[p](); drawSparks(); }, 120); });
 const h0 = location.hash.slice(1); if (DRAW[h0]) show(h0); else drawBt();
