@@ -804,6 +804,10 @@ if (location.hash === "#print") drawAll();
     try { fetch(E, { method: "POST", body: b, keepalive: true, mode: "no-cors" }); } catch (x) {}
   }
   window.__sv = function (p) { if (p && p !== tab) { tab = p; send("tab", p); } };
+  /* back on a page left open for 30 min or more (another tab, phone locked, restored from the back/forward cache):
+     a new visit, so a returning reader shows up again with fresh times */
+  var away = 0, IDLE = 30 * 60 * 1000;
+  function back() { if (away && Date.now() - away >= IDLE) { sid = rid(); dep = 0; nact = 0; depth(); send("view"); } else send("ping"); away = 0; }
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest && ev.target.closest("button, a, [role=tab], summary, .head, select");
     if (!el || el.closest("#tabs") || nact >= 300) return;          /* main tabs are logged as tab views */
@@ -812,7 +816,9 @@ if (location.hash === "#print") drawAll();
   }, true);
   send("view");
   setInterval(function () { if (document.visibilityState === "visible") send("ping"); }, 20000);
-  document.addEventListener("visibilitychange", function () { send(document.visibilityState === "visible" ? "ping" : "leave"); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") back(); else { away = Date.now(); send("leave"); } });
+  addEventListener("pagehide", function () { if (!away) { away = Date.now(); send("leave"); } });
+  addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 })();
 </script>
 </body>
