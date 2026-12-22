@@ -82,11 +82,12 @@
   .head{display:flex;flex-direction:column;justify-content:flex-start}.head .spk{margin-top:auto;padding-top:12px}
   @media (max-width:900px){.head,.head+.head{padding:18px 20px;border:1px solid #e3e3e3}}
   /* tabs */
-  .tabs{position:sticky;top:49px;z-index:15;background:rgba(255,255,255,.96);display:flex;gap:10px;border-bottom:1px solid var(--rule-strong);margin:56px 0 0;padding:12px 0;overflow-x:auto}
-  .tabs button{background:#fff;border:1px solid var(--rule-strong);border-radius:8px;padding:9px 15px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
-  .tabs button:hover{border-color:var(--ink);color:var(--ink)}
+  .tabs{position:sticky;top:49px;z-index:15;background:rgba(255,255,255,.96);margin:56px 0 0;padding:12px 0;border-bottom:1px solid var(--rule);overflow-x:auto}
+  .tabs .tseg{display:inline-flex;gap:2px;padding:3px;background:#f1f2f1;border:1px solid var(--rule);border-radius:9px}
+  .tabs button{background:none;border:none;border-radius:6px;padding:7px 14px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .12s,background .12s,box-shadow .12s}
+  .tabs button:hover{color:var(--ink)}
   .tabs button b{font-weight:500}
-  .tabs button.on{color:var(--ink);border-color:var(--ink);background:var(--wash);box-shadow:inset 0 -3px 0 var(--accent)}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}
   .tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .panel{display:none;padding:44px 0 0}
   .panel.on{display:block}
@@ -322,13 +323,13 @@
     </div>
   </section>
 
-  <nav class="tabs" id="tabs" role="tablist">
+  <nav class="tabs" id="tabs" role="tablist"><div class="tseg">
     <button class="on" data-p="bt" role="tab"><b>Backtest</b> · since 2020</button>
     <button data-p="live" role="tab"><b>Live</b> · since 20 Oct</button>
     <button data-p="eval" role="tab"><b>Live prop-firm collection</b> · 8 strategies</button>
     <button data-p="strat" role="tab"><b>Strategies</b> · one by one</button>
     <button data-p="prop" role="tab"><b>Proposal</b> · the set from here</button>
-  </nav>
+  </div></nav>
 
   <!-- backtest -->
   <section class="panel on" id="p-bt" role="tabpanel">
