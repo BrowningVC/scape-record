@@ -255,6 +255,21 @@
   .pp-ul{padding-left:18px;margin:0}.pp-ul li{margin:0 0 8px;font-size:14.5px}
   #p-prop .tbl td,#p-prop .tbl th{font-size:13px}
   #p-prop .tbl td.c,#p-prop .tbl th.c{text-align:right}#p-prop .tbl .hl{background:var(--wash)}
+  .cx-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 26px}
+  @media (max-width:900px){.cx-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .cx-card{border:1px solid var(--rule);border-top:3px solid var(--c);padding:14px 16px 12px}
+  .cx-card .k{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.cx-card .k b{color:var(--ink);font-weight:600}
+  .cx-card .v{font-family:var(--mono);font-size:28px;font-weight:500;margin:6px 0 0;line-height:1.1}
+  .cx-card .s{font-size:12px;color:var(--muted);margin:2px 0 12px}
+  .cx-card dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px 10px;margin:0;border-top:1px solid var(--rule);padding-top:10px}
+  .cx-card dt{font-size:11.5px;color:var(--muted)}.cx-card dd{margin:0;font-family:var(--mono);font-size:14px;grid-row:2}
+  .cx-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c)}
+  .cx-yr th,.cx-yr td{text-align:right;white-space:nowrap}.cx-yr th:first-child,.cx-yr td:first-child{text-align:left}
+  .cx-yr td small{display:block;color:var(--muted);font-family:var(--mono);font-size:11.5px;margin-top:1px}
+  .cx-yr td b{font-family:var(--mono);font-weight:500}
+  .cx-yr thead th{vertical-align:bottom}
+  #pp-chart .cxl{fill:none;stroke-width:1.8;stroke-linejoin:round}
+  #pp-chart .cxe{font-size:11.5px;font-family:var(--mono)}
   .pp-tag{font-size:10.5px;border:1px solid #b42318;color:#b42318;border-radius:2px;padding:0 4px;margin-left:6px}
   @media print{#behind{display:block!important}}
 </style>
@@ -429,10 +444,11 @@
     <p class="pp-p" id="pp-eight"></p>
     <h3 class="pp-h">The 8, compounding: a fixed % of the account on every trade</h3>
     <p class="pp-p" id="pp-cx" style="margin-top:0"></p>
-    <div class="sbar"><div class="toggle" id="pp-ctog"></div></div>
+    <div class="cx-cards" id="pp-cards"></div>
     <div class="chart" id="pp-chart"></div>
-    <div style="overflow-x:auto"><table class="tbl" id="pp-comp"></table></div>
-    <p class="fine" id="pp-cfine" style="margin-top:10px"></p>
+    <h3 class="pp-h">Year by year <span class="dim" style="font-weight:400;font-size:14px">· return in the year, and the balance at its end</span></h3>
+    <div style="overflow-x:auto"><table class="tbl cx-yr" id="pp-comp"></table></div>
+    <p class="fine" id="pp-cfine" style="margin-top:12px"></p>
   </section>
 
   <!-- team -->
@@ -718,22 +734,46 @@ function drawProp() {
     <li>At a third of the size per trade, all 30 give roughly what the 8 give, with nearly four times as many trades to manage.</li>`;
   $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each made money in the held-back months, held up when its settings were moved a little, and takes no trade another one takes. ${w} is on watch: drop it if its profit factor is still below 1.0 after 60 live trades. Adding other strategies, or re-picking on recent results, did not improve the set.`;
 }
-let ppK = "0.5";
+const CX_COL = ["#9cc9ae", "#4fa577", "#1f7a4c", "#0b3d27"];
+const cxM = a => a >= 1e9 ? "£" + (a / 1e9).toFixed(2) + "bn" : a >= 1e8 ? "£" + Math.round(a / 1e6) + "m" : a >= 1e6 ? "£" + +(a / 1e6).toFixed(1) + "m" : "£" + Math.round(a / 1e3) + "k";
+const cxMon = d => MON[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
 function drawComp() {
   const P = S.prop, C = P && P.comp; if (!C || !$("pp-comp")) return;
-  const m = a => "£" + (a >= 1e6 ? (a / 1e6).toLocaleString("en-GB", { maximumFractionDigits: a >= 1e8 ? 0 : 1 }) + "m" : Math.round(a).toLocaleString("en-GB"));
   const c0 = C[0], yrs = Object.keys(c0.yrs), last = yrs[yrs.length - 1];
-  $("pp-cx").innerHTML = `£100,000 on ${fd(c0.from)}, risking a fixed share of the balance on each trade of the 8, with every gain kept in the account. Backtest to 16 October 2026, then the live trades.`;
-  $("pp-comp").innerHTML = `<thead><tr><th>Risk a trade</th><th class="c">£100,000 becomes</th><th class="c">A year</th><th class="c">Worst drop</th><th class="c">Worst day</th>` +
-    yrs.map(y => `<th class="c">${y === last ? `${y} <span class="dim">(to ${fds(c0.to)})</span>` : y}</th>`).join("") + `</tr></thead><tbody>` +
-    C.map(c => `<tr${String(c.pct) === ppK ? ' class="hl"' : ""}><td>${c.pct}%</td><td class="c gain">${m(c.end)}</td><td class="c gain">${fP(c.cagr, 0)}</td><td class="c loss">${fP(c.dd, 0)}</td><td class="c loss">${fP(c.worst, 1)}</td>` +
-      yrs.map(y => `<td class="c ${c.yrs[y] >= 0 ? "gain" : "loss"}">${fP(c.yrs[y], 0)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
-  const c = C.find(x => String(x.pct) === ppK) || C[1], L = v => Math.log10(v);
-  const xl = []; c.pts.forEach(([d], i) => { if (d.slice(5, 7) === "01" || i === 0) xl.push([i, d.slice(0, 4)]); });
-  chart($("pp-chart"), c.pts.map(([d, v]) => ({ v: L(v), tip: `${fd(d)}<br><b>${m(v)}</b>` })), { h: 280, base: L(1e5), xlabels: xl.filter((x, i) => i % 1 === 0), fmtY: v => m(10 ** v) });
-  $("pp-cfine").innerHTML = `Log scale: each step up the chart is the same percentage gain. A year = the compound annual rate over the whole period. Worst drop = the deepest fall from a high, on daily closes. Each day's trades are sized on that morning's balance. These figures assume every trade could be placed at the same costs at any size. At the larger balances that is not realistic (broker size limits, market depth, slippage), so the later years at 0.75% and 1% show the arithmetic, not an expected result. Past results, mostly backtest, do not guarantee future returns.`;
+  $("pp-cx").innerHTML = `What £100,000 would have become from <b>${fd(c0.from)}</b> to <b>${fd(c0.to)}</b> if each trade of the 8 risked a fixed share of the balance and every gain stayed in the account. Backtest to 16 October 2026, live trades after.`;
+  $("pp-cards").innerHTML = C.map((c, i) => `<div class="cx-card" style="--c:${CX_COL[i]}"><div class="k"><span class="cx-sw"></span><b>${c.pct}%</b> of the balance a trade</div>
+    <div class="v gain">${cxM(c.end)}</div><div class="s">from £100,000 · ${c0.from.slice(0, 4)}–${c0.to.slice(0, 4)}</div>
+    <dl><dt>A year</dt><dd class="gain">${fP(c.cagr, 0)}</dd><dt>Worst drop</dt><dd class="loss">${fP(c.dd, 0)}</dd><dt>Worst day</dt><dd class="loss">${fP(c.worst, 1)}</dd></dl></div>`).join("");
+  // chart: all four balances, log scale
+  const el = $("pp-chart"), W = Math.max(320, el.clientWidth), H = 320, pl = 62, pr = 110, pt = 12, pb = 30, n = c0.pts.length, L = Math.log10;
+  const all = C.flatMap(c => c.pts.map(p => p[1])), lo = L(Math.min(...all, 1e5)) - 0.05, hi = L(Math.max(...all)) + 0.05;
+  const X = i => pl + i / (n - 1) * (W - pl - pr), Y = v => pt + (hi - L(v)) / (hi - lo) * (H - pt - pb);
+  let g = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Balance at each risk level, log scale">`;
+  for (let e = Math.ceil(lo); e <= hi; e++) { const v = 10 ** e;
+    g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text class="axis" x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${cxM(v)}</text>`; }
+  c0.pts.forEach(([d], i) => { if (d.slice(5, 7) === "01" || i === 0) {
+    const y = d.slice(0, 4), j = c0.pts.findIndex(p => p[0].slice(0, 4) > y), mid = (X(i) + X(j < 0 ? n - 1 : j - 1)) / 2;
+    g += `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" stroke="var(--rule)"/><text class="axis" x="${mid}" y="${H - 9}" text-anchor="middle">${y}</text>`; } });
+  const ends = C.map((c, k) => ({ k, y: Y(c.end) })); for (let k = 1; k < ends.length; k++) if (ends[k - 1].y - ends[k].y < 16) ends[k].y = ends[k - 1].y - 16;
+  C.forEach((c, k) => { g += `<path class="cxl" stroke="${CX_COL[k]}" d="${c.pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("")}"/>`;
+    g += `<text class="cxe" x="${W - pr + 8}" y="${ends[k].y + 4}" fill="${CX_COL[k] === CX_COL[0] ? "#5f9c78" : CX_COL[k]}">${c.pct}% · ${cxM(c.end)}</text>`; });
+  g += `<line class="cross" x1="0" x2="0" y1="${pt}" y2="${H - pb}" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML = g;
+  const svg = el.querySelector("svg"), cr = svg.querySelector(".cross"), tip = el.querySelector(".tip");
+  const mv = ev => { const r = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((cx - pl) / (W - pl - pr) * (n - 1))));
+    cr.setAttribute("x1", X(i)); cr.setAttribute("x2", X(i)); cr.style.display = "";
+    tip.innerHTML = `${cxMon(c0.pts[i][0])}<br>` + C.map((c, k) => `<span style="color:${CX_COL[k]}">■</span> ${c.pct}%: <b>${cxM(c.pts[i][1])}</b>`).join("<br>");
+    tip.style.opacity = 1; tip.style.left = Math.max(80, Math.min(r.width - 80, X(i) / W * r.width)) + "px"; tip.style.top = (pt + 60) / H * r.height + "px"; };
+  svg.addEventListener("mousemove", mv); svg.addEventListener("touchmove", mv, { passive: true });
+  svg.addEventListener("mouseleave", () => { cr.style.display = "none"; tip.style.opacity = 0; });
+  // year by year: rows = years, columns = risk levels; the return and the balance at the year's end
+  const yEnd = (c, y) => { const q = c.pts.filter(p => p[0].slice(0, 4) === y); return q.length ? q[q.length - 1][1] : null; };
+  $("pp-comp").innerHTML = `<thead><tr><th>Year</th>${C.map((c, k) => `<th><span class="cx-sw" style="--c:${CX_COL[k]}"></span> ${c.pct}% a trade</th>`).join("")}</tr></thead><tbody>` +
+    yrs.map(y => `<tr><td>${y}${y === last ? ` <span class="dim">(to ${fds(c0.to)})</span>` : ""}</td>` +
+      C.map(c => `<td><b class="${c.yrs[y] >= 0 ? "gain" : "loss"}">${fP(c.yrs[y], 0)}</b><small>${cxM(yEnd(c, y))}</small></td>`).join("") + `</tr>`).join("") + `</tbody>`;
+  $("pp-cfine").innerHTML = `Chart on a log scale: each step up (£100k → £1m → £10m) is the same ten-fold gain. "A year" is the average yearly growth rate over the whole period. Worst drop = the deepest fall from a previous high, on daily closes. Each day's trades are sized on that morning's balance. These figures assume every trade could be placed at the same costs at any size; at the larger balances that is not realistic (broker size limits, market depth, slippage), so the 0.75% and 1% results show the arithmetic, not an expected outcome. Past results, mostly backtest, do not guarantee future returns.`;
 }
-toggle($("pp-ctog"), [["0.25", "0.25%"], ["0.5", "0.5%"], ["0.75", "0.75%"], ["1", "1%"]], ppK, k => { ppK = k; drawComp(); });
 const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: () => { drawProp(); drawComp(); } };
 initBt(); initLv(); initFt(); drawSparks();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const p = document.querySelector(".panel.on").id.slice(2); DRAW[p](); drawSparks(); }, 120); });
