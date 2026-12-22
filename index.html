@@ -732,7 +732,7 @@ function drawProp() {
   $("pp-down").innerHTML = `<li>The same profit factor (${A.pf.toFixed(2)}), so the extra return comes with a deeper worst drop: ${R0(A.dd)} against ${R0(c.dd)}.</li>
     <li>Many of the 30 overlap, and some pairs move together almost every day (up to ${A.maxc.toFixed(2)}). In July to October 2026 the full set fell ${R0(-A.jdd).replace("+", "")} while the 8 made ${R0(c.jR)}. Its worst single day was ${fR(A.worst)}, against ${fR(c.worst)} for the 8.</li>
     <li>At a third of the size per trade, all 30 give roughly what the 8 give, with nearly four times as many trades to manage.</li>`;
-  $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each made money in the held-back months, held up when its settings were moved a little, and takes no trade another one takes. ${w} is on watch: drop it if its profit factor is still below 1.0 after 60 live trades. Adding other strategies, or re-picking on recent results, did not improve the set.`;
+  $("pp-eight").innerHTML = `<b>The 8:</b> ${P.rows8.map(x => N(x.s)).join(", ")}. Each was profitable in the held-back months, robust to small setting changes, and shares no trades with the others. ${w} is on watch: dropped if its profit factor is below 1.0 after 60 live trades.`;
 }
 const CX_COL = ["#9cc9ae", "#4fa577", "#1f7a4c", "#0b3d27"];
 const cxM = a => a >= 1e9 ? "£" + (a / 1e9).toFixed(2) + "bn" : a >= 1e8 ? "£" + Math.round(a / 1e6) + "m" : a >= 1e6 ? "£" + +(a / 1e6).toFixed(1) + "m" : "£" + Math.round(a / 1e3) + "k";
@@ -772,7 +772,7 @@ function drawComp() {
   $("pp-comp").innerHTML = `<thead><tr><th>Year</th>${C.map((c, k) => `<th><span class="cx-sw" style="--c:${CX_COL[k]}"></span> ${c.pct}% a trade</th>`).join("")}</tr></thead><tbody>` +
     yrs.map(y => `<tr><td>${y}${y === last ? ` <span class="dim">(to ${fds(c0.to)})</span>` : ""}</td>` +
       C.map(c => `<td><b class="${c.yrs[y] >= 0 ? "gain" : "loss"}">${fP(c.yrs[y], 0)}</b><small>${cxM(yEnd(c, y))}</small></td>`).join("") + `</tr>`).join("") + `</tbody>`;
-  $("pp-cfine").innerHTML = `Chart on a log scale: each step up (£100k → £1m → £10m) is the same ten-fold gain. "A year" is the average yearly growth rate over the whole period. Worst drop = the deepest fall from a previous high, on daily closes. Each day's trades are sized on that morning's balance. These figures assume every trade could be placed at the same costs at any size; at the larger balances that is not realistic (broker size limits, market depth, slippage), so the 0.75% and 1% results show the arithmetic, not an expected outcome. Past results, mostly backtest, do not guarantee future returns.`;
+  $("pp-cfine").innerHTML = `Log scale. "A year" = average yearly growth. Worst drop = deepest fall from a high, on daily closes. Assumes any size fills at the same cost, which large balances would not get, so the 0.75% and 1% figures are arithmetic, not a forecast. Mostly backtest; past results do not guarantee future returns.`;
 }
 const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: () => { drawProp(); drawComp(); } };
 initBt(); initLv(); initFt(); drawSparks();
