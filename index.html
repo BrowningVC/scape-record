@@ -324,15 +324,15 @@
   </section>
 
   <nav class="tabs" id="tabs" role="tablist"><div class="tseg">
-    <button class="on" data-p="bt" role="tab"><b>Backtest</b> · since 2020</button>
+    <button class="on" data-p="prop" role="tab"><b>Proposal</b> · the set from here</button>
+    <button data-p="bt" role="tab"><b>Backtest</b> · since 2020</button>
     <button data-p="live" role="tab"><b>Live</b> · since 20 Oct</button>
     <button data-p="eval" role="tab"><b>Live prop-firm collection</b> · 8 strategies</button>
     <button data-p="strat" role="tab"><b>Strategies</b> · one by one</button>
-    <button data-p="prop" role="tab"><b>Proposal</b> · the set from here</button>
   </div></nav>
 
   <!-- backtest -->
-  <section class="panel on" id="p-bt" role="tabpanel">
+  <section class="panel" id="p-bt" role="tabpanel">
     <div class="grid">
       <div>
         <h2>Every strategy together, since 2020</h2>
@@ -447,7 +447,7 @@
     <p class="fine" style="margin-top:14px">Each strategy is shown at £1,000 a trade (1R). Backtest from January 2020, then that strategy's live trades since 20 October 2026. Drawdowns are measured on daily closes. Strategies are numbered by their first live trade.</p>
   </section>
 
-  <section class="panel" id="p-prop" role="tabpanel">
+  <section class="panel on" id="p-prop" role="tabpanel">
     <h2>Proposal</h2>
     <div class="pp-hero" id="pp-hero"></div>
     <div class="why" id="pp-summary"></div>
@@ -587,7 +587,7 @@ function show(p, scroll) {
   history.replaceState(null, "", "#" + p);
   if (window.__sv) window.__sv(p);
 }
-$("home").onclick = e => { e.preventDefault(); show("bt"); scrollTo({ top: 0, behavior: "smooth" }); };
+$("home").onclick = e => { e.preventDefault(); show("prop"); history.replaceState(null, "", location.pathname + location.search); scrollTo({ top: 0, behavior: "smooth" }); };
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.p); };
 $("heads").onclick = e => { const b = e.target.closest(".head"); if (b) show(b.dataset.p, true); };
 
@@ -778,10 +778,10 @@ function drawComp() {
 const DRAW = { bt: drawBt, live: drawLv, eval: drawFt, strat: drawSt, prop: () => { drawProp(); drawComp(); } };
 initBt(); initLv(); initFt(); drawSparks();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const p = document.querySelector(".panel.on").id.slice(2); DRAW[p](); drawSparks(); }, 120); });
-const h0 = location.hash.slice(1); if (DRAW[h0]) show(h0); else drawBt();
+const h0 = location.hash.slice(1); if (DRAW[h0]) show(h0); else { drawBt(); DRAW.prop(); drawn.prop = 1; }
 function drawAll() { document.querySelectorAll(".panel").forEach(x => x.classList.add("on")); Object.values(DRAW).forEach(f => f()); drawSparks(); }
 addEventListener("beforeprint", drawAll);
-addEventListener("afterprint", () => show((document.querySelector(".tabs button.on") || {}).dataset?.p || "bt"));
+addEventListener("afterprint", () => show((document.querySelector(".tabs button.on") || {}).dataset?.p || "prop"));
 if (location.hash === "#print") drawAll();
 })();
 </script>
@@ -793,7 +793,7 @@ if (location.hash === "#print") drawAll();
   try { var nt = new URLSearchParams(location.search).get("notrack"); if (nt === "1") localStorage.setItem("sv_off", "1"); if (nt === "0") localStorage.removeItem("sv_off"); if (localStorage.getItem("sv_off")) return; } catch (e) {}
   function rid() { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   var vid; try { vid = localStorage.getItem("sv_vid") || rid(); localStorage.setItem("sv_vid", vid); } catch (e) { vid = rid(); }
-  var q = new URLSearchParams(location.search), sid = rid(), tab = location.hash.slice(1) || "bt";
+  var q = new URLSearchParams(location.search), sid = rid(), tab = location.hash.slice(1) || "prop";
   var ref = ""; try { if (document.referrer) { var h = new URL(document.referrer).hostname; if (h !== location.hostname) ref = h; } } catch (e) {}
   var dep = 0, nact = 0;
   function depth() { var d = document.documentElement, h = d.scrollHeight - innerHeight; var p = h > 0 ? Math.round(100 * scrollY / h) : 100; if (p > dep) dep = Math.min(100, p); }
